@@ -48,7 +48,7 @@ On GitHub Actions the same script runs in the manually triggered workflow
 ## Adding a new language
 
 1. copy `tools/i18n/zh_CN.json` to `tools/i18n/<lang>.json` and translate the values
-   (the keys are the English source strings, see `tools/i18n/strings_en.json` for the full list)
+   (the keys are the English source strings, see `tools/i18n/strings_en.txt` for the full list)
 2. run `bash tools/i18n/update-translations.sh`
 3. commit `translations/yuview_<lang>.ts` and `translations/yuview_<lang>.qm`
 
@@ -58,5 +58,5 @@ Strings that are not in the dictionary stay untranslated: Qt falls back to the E
 
 * C++ strings which are not covered by `wrap_ui_strings.py` (or that are not literal arguments of
   the known GUI setters) need a manual `tr("...")` around them.
-* `tools/i18n/strings_en.json` is a full list of the currently extracted English source strings
+* `tools/i18n/strings_en.txt` is a full list of the currently extracted English source strings
   (generated from the `.ui` files and `tr()` calls) — handy as a translation checklist.

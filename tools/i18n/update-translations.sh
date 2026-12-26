@@ -16,13 +16,18 @@ cd "$ROOT"
 
 findTool() {
   local name="$1"
+  # Explicit Qt installation paths first: on Debian/Ubuntu /usr/bin/lupdate is a qtchooser wrapper
+  # which fails unless a default Qt version is configured.
   for candidate in "$name" "${name}6" "/usr/lib/qt6/bin/$name" "/usr/lib/qt6/bin/${name}6" \
-                   "/usr/lib/qt5/bin/$name" "/usr/local/opt/qt/bin/$name"; do
-    if command -v "$candidate" >/dev/null 2>&1; then
+                   "/usr/lib/qt5/bin/$name" "/usr/local/opt/qt/bin/$name" "/opt/homebrew/opt/qt/bin/$name"; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -version >/dev/null 2>&1; then
       command -v "$candidate"
       return 0
     fi
-    if [ -x "$candidate" ]; then
+  done
+  for candidate in "$name" "${name}6" "/usr/lib/qt6/bin/$name" "/usr/lib/qt6/bin/${name}6" \
+                   "/usr/lib/qt5/bin/$name" "/usr/local/opt/qt/bin/$name" "/opt/homebrew/opt/qt/bin/$name"; do
+    if [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then
       echo "$candidate"
       return 0
     fi

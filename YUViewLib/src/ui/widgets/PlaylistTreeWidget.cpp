@@ -859,9 +859,8 @@ bool PlaylistTreeWidget::loadPlaylistFile(const QString &filePath)
   {
     // Clear playlist first? Ask the user
     QMessageBox msgBox(this);
-    msgBox.setWindowTitle("Load playlist...");
-    msgBox.setText("The current playlist is not empty. Do you want to clear the playlist first or "
-                   "append the playlist items to the current playlist?");
+    msgBox.setWindowTitle(tr("Load playlist..."));
+    msgBox.setText(tr("The current playlist is not empty. Do you want to clear the playlist first or append the playlist items to the current playlist?"));
     QPushButton *clearPlaylist = msgBox.addButton(tr("Clear Playlist"), QMessageBox::ActionRole);
     msgBox.addButton(tr("Append"), QMessageBox::ActionRole);
     QPushButton *abortButton = msgBox.addButton(QMessageBox::Abort);

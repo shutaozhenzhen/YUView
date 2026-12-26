@@ -726,7 +726,7 @@ void playlistItemOverlay::updateCustomPositionGrid()
   for (int i = 0; i < row; i++)
   {
     auto nameLabel = widgetAt<QLabel>(this->customPositionGrid, i, 0);
-    nameLabel->setText(QString("Item %1").arg(i));
+    nameLabel->setText(QString(tr("Item %1")).arg(i));
 
     // Width
     auto widthSpinBox = widgetAt<QSpinBox>(this->customPositionGrid, i, 1);

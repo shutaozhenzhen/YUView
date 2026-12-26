@@ -1,0 +1,38 @@
+name: i18n (update translations)
+
+# Regenerates the Qt translation files:
+#   translations/yuview_<lang>.ts  (source strings extracted from code + .ui files)
+#   translations/yuview_<lang>.qm  (compiled translations loaded at runtime)
+#
+# Run this manually after adding/translating strings or after changing the dictionaries in
+# tools/i18n/<lang>.json, then commit the resulting .ts/.qm files.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update-translations:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Qt translation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qt6-l10n-tools python3
+
+      - name: Update translations
+        run: bash tools/i18n/update-translations.sh
+
+      - name: Show result
+        run: |
+          ls -l translations
+          head -30 translations/yuview_zh_CN.ts
+
+      - name: Upload translations
+        uses: actions/upload-artifact@v4
+        with:
+          name: translations
+          path: translations/

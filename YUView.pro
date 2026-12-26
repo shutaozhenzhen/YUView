@@ -1,4 +1,7 @@
 TEMPLATE = subdirs
+
+# Translation sources (run lupdate/lrelease, see tools/i18n)
+TRANSLATIONS += translations/yuview_zh_CN.ts
 SUBDIRS = YUViewLib YUViewApp
 
 YUViewApp.subdir = YUViewApp

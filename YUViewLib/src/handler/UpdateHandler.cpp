@@ -89,7 +89,7 @@ updateHandler::updateHandler(QWidget *mainWindow, bool useAltSources) :
 
 void updateHandler::sslErrors(QNetworkReply *reply, const QList<QSslError> &errors)
 {
-  QMessageBox::information(mainWidget, "SSL Connection error", "An error occurred while trying to establish a secure coonection to the server raw.githubusercontent.com.");
+  QMessageBox::information(mainWidget, tr("SSL Connection error"), "An error occurred while trying to establish a secure coonection to the server raw.githubusercontent.com.");
   
   // Abort
   forceUpdate = false;
@@ -167,7 +167,7 @@ void updateHandler::startCheckForNewVersion(bool userRequest, bool force)
   {
     // We don't know the current version. We cannot check if there is a newer one.
     if (userRequest)
-      QMessageBox::information(mainWidget, "Can not check for updates", "Unfortunately no version information has been compiled into this YUView version. Because of this we cannot check for updates.");
+      QMessageBox::information(mainWidget, tr("Can not check for updates"), "Unfortunately no version information has been compiled into this YUView version. Because of this we cannot check for updates.");
   }
 }
 
@@ -291,8 +291,8 @@ void updateHandler::replyFinished(QNetworkReply *reply)
         {
           QMessageBox msgBox;
           msgBox.setTextFormat(Qt::RichText);
-          msgBox.setInformativeText("Unfortunately your version of YUView does not support automatic updating. If you compiled YUView yourself, use GIT to pull the changes and rebuild YUView. Precompiled versions of YUView are also available on Github in the releases section: <a href='https://github.com/IENT/YUView/releases'>https://github.com/IENT/YUView/releases</a>");
-          msgBox.setText("A newer YUView version than the one you are currently using is available on Github.");
+          msgBox.setInformativeText(tr("Unfortunately your version of YUView does not support automatic updating. If you compiled YUView yourself, use GIT to pull the changes and rebuild YUView. Precompiled versions of YUView are also available on Github in the releases section: <a href='https://github.com/IENT/YUView/releases'>https://github.com/IENT/YUView/releases</a>"));
+          msgBox.setText(tr("A newer YUView version than the one you are currently using is available on Github."));
           msgBox.exec();
 
           updaterStatus = updaterIdle;
@@ -320,13 +320,13 @@ void updateHandler::replyFinished(QNetworkReply *reply)
       bool checkForUpdates = settings.value("checkForUpdates", true).toBool();
 
       if (checkForUpdates)
-        QMessageBox::information(mainWidget, "No update found.", "Your YUView version is up to date. YUView will check for updates every time you start the application.");
+        QMessageBox::information(mainWidget, tr("No update found."), "Your YUView version is up to date. YUView will check for updates every time you start the application.");
       else
       {
         // Suggest to activate automatic update checking
         QMessageBox msgBox(mainWidget);
-        msgBox.setText("Your YUView version is up to date.");
-        msgBox.setInformativeText("Currently, automatic checking for updates is disabled. If you want to obtain the latest bugfixes and enhancements, we recommend to activate automatic update checks.");
+        msgBox.setText(tr("Your YUView version is up to date."));
+        msgBox.setInformativeText(tr("Currently, automatic checking for updates is disabled. If you want to obtain the latest bugfixes and enhancements, we recommend to activate automatic update checks."));
         msgBox.setCheckBox(new QCheckBox("Check for updates"));
         msgBox.exec();
 
@@ -420,7 +420,7 @@ void updateHandler::restartYUView(bool elevated)
 
 void updateHandler::abortUpdate(QString errorMsg)
 {
-  QMessageBox::critical(mainWidget, "Update error", errorMsg);
+  QMessageBox::critical(mainWidget, tr("Update error"), errorMsg);
 
   // Reset the updater to initial values
   forceUpdate = false;
@@ -535,7 +535,7 @@ void updateHandler::downloadFinished(QNetworkReply *reply)
       if (downloadFiles.isEmpty())
       {
         // No more files to download. Update successfully.
-        QMessageBox::information(mainWidget, "Update successfully.", "Update was successful. We will now start the new version of YUView.");
+        QMessageBox::information(mainWidget, tr("Update successfully."), "Update was successful. We will now start the new version of YUView.");
 
         // Disconnect/delete the update progress dialog.
         if (downloadProgress)

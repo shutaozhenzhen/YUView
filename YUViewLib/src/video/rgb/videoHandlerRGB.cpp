@@ -266,7 +266,7 @@ QLayout *videoHandlerRGB::createVideoHandlerControls(bool isSizeFixed)
     videoHandlerRGB::formatPresetList.push_back(this->srcPixelFormat);
     ui.rgbFormatComboBox->addItem(QString::fromStdString(this->srcPixelFormat.getName()));
   }
-  ui.rgbFormatComboBox->addItem("Custom...");
+  ui.rgbFormatComboBox->addItem(tr("Custom..."));
   ui.rgbFormatComboBox->setEnabled(!isSizeFixed);
 
   if (const auto presetIndex =

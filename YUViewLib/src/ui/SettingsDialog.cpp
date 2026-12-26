@@ -42,7 +42,10 @@
 #include <ffmpeg/FFmpegVersionHandler.h>
 
 #include <QColorDialog>
+#include <QComboBox>
 #include <QFileDialog>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QSettings>
 #include <QTextStream>
@@ -54,8 +57,8 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
   ui.setupUi(this);
 
   // Set the minimum and maximum values for memory
-  ui.labelMaxMb->setText(QString("%1 MB").arg(functions::systemMemorySizeInMB()));
-  ui.labelMinMB->setText(QString("%1 MB").arg(functions::systemMemorySizeInMB() / 100));
+  ui.labelMaxMb->setText(QString(tr("%1 MB")).arg(functions::systemMemorySizeInMB()));
+  ui.labelMinMB->setText(QString(tr("%1 MB")).arg(functions::systemMemorySizeInMB() / 100));
 
   // --- Load the current settings from the QSettings ---
   QSettings settings;
@@ -114,6 +117,24 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
   ui.checkBoxShowFilePathSplitMode->setChecked(
       settings.value("ShowFilePathInSplitMode", true).toBool());
   ui.checkBoxPixelValuesHex->setChecked(settings.value("ShowPixelValuesHex", false).toBool());
+
+  // Language selection (see common/TranslationHelper.h). The translator is loaded at startup so
+  // a change takes effect after restarting YUView.
+  auto *languageLayout = new QHBoxLayout();
+  auto *languageLabel  = new QLabel(tr("Language"), this);
+  languageComboBox     = new QComboBox(this);
+  languageComboBox->addItem(tr("System default"), QStringLiteral("system"));
+  for (const auto &languageCode : translations::availableLanguages())
+    languageComboBox->addItem(translations::languageDisplayName(languageCode), languageCode);
+  const auto configuredLanguage = translations::configuredLanguage();
+  int        languageIndex = languageComboBox->findData(configuredLanguage);
+  if (languageIndex < 0)
+    languageIndex = 0;
+  languageComboBox->setCurrentIndex(languageIndex);
+  languageLayout->addWidget(languageLabel);
+  languageLayout->addWidget(languageComboBox);
+  languageLayout->addStretch();
+  ui.verticalLayout_5->insertLayout(0, languageLayout);
 
   // "Caching" tab
   settings.beginGroup("VideoCache");
@@ -256,11 +277,11 @@ QStringList SettingsDialog::getLibraryPath(QString currentFile, QString caption,
   fileDialog.setDirectory(curDir);
   fileDialog.setFileMode(multipleFiles ? QFileDialog::ExistingFiles : QFileDialog::ExistingFile);
   if (is_Q_OS_LINUX)
-    fileDialog.setNameFilter("Library files (*.so.* *.so)");
+    fileDialog.setNameFilter(tr("Library files (*.so.* *.so)"));
   if (is_Q_OS_MAC)
-    fileDialog.setNameFilter("Library files (*.dylib)");
+    fileDialog.setNameFilter(tr("Library files (*.dylib)"));
   if (is_Q_OS_WIN)
-    fileDialog.setNameFilter("Library files (*.dll)");
+    fileDialog.setNameFilter(tr("Library files (*.dll)"));
 
   if (fileDialog.exec())
     return fileDialog.selectedFiles();
@@ -456,6 +477,15 @@ void SettingsDialog::on_pushButtonSave_clicked()
                     ui.checkBoxPlaybackControlFullScreen->isChecked());
   settings.setValue("ShowFilePathInSplitMode", ui.checkBoxShowFilePathSplitMode->isChecked());
   settings.setValue("ShowPixelValuesHex", ui.checkBoxPixelValuesHex->isChecked());
+
+  const auto newLanguage = languageComboBox->currentData().toString();
+  const auto oldLanguage = translations::configuredLanguage();
+  settings.setValue("General/language", newLanguage == "system" ? QString() : newLanguage);
+  if (newLanguage != (oldLanguage.isEmpty() ? QStringLiteral("system") : oldLanguage))
+    QMessageBox::information(
+        this,
+        tr("Language"),
+        tr("The selected language will be used after restarting YUView."));
 
   // "Caching" tab
   settings.beginGroup("VideoCache");

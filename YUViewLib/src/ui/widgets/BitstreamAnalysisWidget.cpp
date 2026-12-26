@@ -109,17 +109,17 @@ void BitstreamAnalysisWidget::updateStreamInfo()
     this->ui.showStreamComboBox->clear();
     if (nrSelections == 1)
     {
-      this->ui.showStreamComboBox->addItem("Show stream 0");
+      this->ui.showStreamComboBox->addItem(tr("Show stream 0"));
       this->ui.showStreamComboBox->setEnabled(false);
     }
     else
     {
       this->ui.showStreamComboBox->setEnabled(true);
-      this->ui.showStreamComboBox->addItem("Show all streams");
+      this->ui.showStreamComboBox->addItem(tr("Show all streams"));
       for (unsigned i = 0; i < this->parser->getNrStreams(); i++)
       {
         const auto info = this->parser->getShortStreamDescription(i);
-        this->ui.showStreamComboBox->addItem(QString("Stream %1 - ").arg(i) +
+        this->ui.showStreamComboBox->addItem(QString(tr("Stream %1 - ")).arg(i) +
                                              QString::fromStdString(info));
       }
     }
@@ -129,9 +129,9 @@ void BitstreamAnalysisWidget::updateStreamInfo()
 void BitstreamAnalysisWidget::backgroundParsingDone(QString error)
 {
   if (error.isEmpty())
-    this->ui.parsingStatusText->setText("Parsing done.");
+    this->ui.parsingStatusText->setText(tr("Parsing done."));
   else
-    this->ui.parsingStatusText->setText("Error parsing the file: " + error);
+    this->ui.parsingStatusText->setText(tr("Error parsing the file: ") + error);
   this->updateParsingStatusText(100);
 }
 
@@ -156,7 +156,7 @@ void BitstreamAnalysisWidget::updateParsingStatusText(int progressValue)
     this->ui.parsingStatusText->setText(
         "No bitstream file selected - Select a bitstream file to start bitstream analysis.");
   else if (progressValue < 100)
-    this->ui.parsingStatusText->setText(QString("Parsing file (%1%)").arg(progressValue));
+    this->ui.parsingStatusText->setText(QString(tr("Parsing file (%1%)")).arg(progressValue));
   else
   {
     const auto parsingLimitSet = !this->ui.parseEntireFileCheckBox->isChecked();

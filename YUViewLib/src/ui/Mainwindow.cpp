@@ -72,7 +72,7 @@ MainWindow::MainWindow(bool useAlternativeSources, QWidget *parent) : QMainWindo
     panelsVisible[i] = false;
 
   // Initialize the separate window
-  separateViewWindow.setWindowTitle("Separate View");
+  separateViewWindow.setWindowTitle(tr("Separate View"));
   separateViewWindow.setGeometry(0, 0, 300, 600);
 
   connect(ui.displaySplitView,
@@ -280,7 +280,7 @@ void MainWindow::createMenusAndActions()
   addActionToMenu(
       fileMenu, "&Add Overlay", ui.playlistTreeWidget, &PlaylistTreeWidget::addOverlayItem);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Delete Item", this, &MainWindow::deleteSelectedItems, Qt::Key_Delete);
+  addActionToMenu(fileMenu, tr("&Delete Item"), this, &MainWindow::deleteSelectedItems, Qt::Key_Delete);
   fileMenu->addSeparator();
   addActionToMenu(fileMenu,
                   "&Save Playlist...",
@@ -288,11 +288,11 @@ void MainWindow::createMenusAndActions()
                   &PlaylistTreeWidget::savePlaylistToFile,
                   Qt::CTRL | Qt::Key_S);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Save Screenshot...", this, &MainWindow::saveScreenshot);
+  addActionToMenu(fileMenu, tr("&Save Screenshot..."), this, &MainWindow::saveScreenshot);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Settings...", this, &MainWindow::showSettingsWindow);
+  addActionToMenu(fileMenu, tr("&Settings..."), this, &MainWindow::showSettingsWindow);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "Exit", this, &MainWindow::close);
+  addActionToMenu(fileMenu, tr("Exit"), this, &MainWindow::close);
 
   // On Mac, the key to delete an item is backspace. We will add this for all platforms
   auto backSpaceDelete = new QShortcut(QKeySequence(Qt::Key_Backspace), this);
@@ -385,13 +385,13 @@ void MainWindow::createMenusAndActions()
       zoomMenu, "Zoom to 1:1", this, &MainWindow::onMenuResetView, Qt::CTRL | Qt::Key_0);
   addActionToMenu(
       zoomMenu, "Zoom to Fit", this, &MainWindow::onMenuZoomToFit, Qt::CTRL | Qt::Key_9);
-  addActionToMenu(zoomMenu, "Zoom in", this, &MainWindow::onMenuZoomIn, Qt::CTRL | Qt::Key_Plus);
-  addActionToMenu(zoomMenu, "Zoom out", this, &MainWindow::onMenuZoomOut, Qt::CTRL | Qt::Key_Minus);
+  addActionToMenu(zoomMenu, tr("Zoom in"), this, &MainWindow::onMenuZoomIn, Qt::CTRL | Qt::Key_Plus);
+  addActionToMenu(zoomMenu, tr("Zoom out"), this, &MainWindow::onMenuZoomOut, Qt::CTRL | Qt::Key_Minus);
   zoomMenu->addSeparator();
-  addActionToMenu(zoomMenu, "Zoom to 50%", this, &MainWindow::onMenuZoomTo50);
-  addActionToMenu(zoomMenu, "Zoom to 100%", this, &MainWindow::onMenuZoomTo100);
-  addActionToMenu(zoomMenu, "Zoom to 200%", this, &MainWindow::onMenuZoomTo200);
-  addActionToMenu(zoomMenu, "Zoom to ...", this, &MainWindow::onMenuZoomToCustom);
+  addActionToMenu(zoomMenu, tr("Zoom to 50%"), this, &MainWindow::onMenuZoomTo50);
+  addActionToMenu(zoomMenu, tr("Zoom to 100%"), this, &MainWindow::onMenuZoomTo100);
+  addActionToMenu(zoomMenu, tr("Zoom to 200%"), this, &MainWindow::onMenuZoomTo200);
+  addActionToMenu(zoomMenu, tr("Zoom to ..."), this, &MainWindow::onMenuZoomToCustom);
 
   auto playbackMenu = menuBar()->addMenu(tr("&Playback"));
   addActionToMenu(playbackMenu,
@@ -428,8 +428,8 @@ void MainWindow::createMenusAndActions()
   };
 
   auto helpMenu = menuBar()->addMenu(tr("&Help"));
-  addActionToMenu(helpMenu, "About YUView", this, &MainWindow::showAbout);
-  addActionToMenu(helpMenu, "Help", this, &MainWindow::showHelp);
+  addActionToMenu(helpMenu, tr("About YUView"), this, &MainWindow::showAbout);
+  addActionToMenu(helpMenu, tr("Help"), this, &MainWindow::showHelp);
   helpMenu->addSeparator();
   addLambdaActionToMenu(helpMenu,
                         "Open Project Website...",
@@ -470,8 +470,8 @@ void MainWindow::createMenusAndActions()
       { QDesktopServices::openUrl(QUrl("https://github.com/ChristianFeldmann/vvdec/releases")); });
   helpMenu->addSeparator();
   addLambdaActionToMenu(downloadsMenu, "Performance Tests", [this]() { this->performanceTest(); });
-  addActionToMenu(helpMenu, "Reset Window Layout", this, &MainWindow::resetWindowLayout);
-  addActionToMenu(helpMenu, "Clear Settings", this, &MainWindow::closeAndClearSettings);
+  addActionToMenu(helpMenu, tr("Reset Window Layout"), this, &MainWindow::resetWindowLayout);
+  addActionToMenu(helpMenu, tr("Clear Settings"), this, &MainWindow::closeAndClearSettings);
 
   this->updateRecentFileActions();
 }
@@ -567,7 +567,7 @@ void MainWindow::currentSelectedItemsChanged(playlistItem *item1, playlistItem *
   if (item1 == nullptr)
   {
     // Nothing is selected
-    setWindowTitle("YUView");
+    setWindowTitle(tr("YUView"));
   }
   else
   {
@@ -839,10 +839,8 @@ void MainWindow::saveScreenshot()
 {
   // Ask the use if he wants to save the current view as it is or the complete frame of the item.
   QMessageBox msgBox;
-  msgBox.setWindowTitle("Select screenshot mode");
-  msgBox.setText("<b>Current View: </b>Save a screenshot of the central view as you can see it "
-                 "right now.<br><b>Item Frame: </b>Save the entire current frame of the selected "
-                 "item in it's original resolution.");
+  msgBox.setWindowTitle(tr("Select screenshot mode"));
+  msgBox.setText(tr("<b>Current View: </b>Save a screenshot of the central view as you can see it right now.<br><b>Item Frame: </b>Save the entire current frame of the selected item in it's original resolution."));
   msgBox.addButton(tr("Current View"), QMessageBox::AcceptRole);
   QPushButton *itemFrame   = msgBox.addButton(tr("Item Frame"), QMessageBox::AcceptRole);
   QPushButton *abortButton = msgBox.addButton(QMessageBox::Abort);
@@ -1027,7 +1025,7 @@ void MainWindow::performanceTest()
       info.append(QString("getOptimalThreadCount %1\n").arg(functions::getOptimalThreadCount()));
       info.append(QString("systemMemorySizeInMB %1\n").arg(functions::systemMemorySizeInMB()));
 
-      QMessageBox::information(this, "Internal Info", info);
+      QMessageBox::information(this, tr("Internal Info"), info);
     }
   }
 }

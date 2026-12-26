@@ -36,6 +36,8 @@
 
 #include "ui_settingsDialog.h"
 
+class QComboBox;
+
 class SettingsDialog : public QDialog
 {
   Q_OBJECT
@@ -88,4 +90,5 @@ private:
   QStringList getLibraryPath(QString currentFile, QString caption, bool multipleFiles=false);
 
   Ui::SettingsDialog ui;
+  QComboBox *languageComboBox;
 };

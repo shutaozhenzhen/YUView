@@ -1699,7 +1699,7 @@ void splitViewWidget::createMenuActions()
                   Checkable(true),
                   Checked(this->viewSplitMode == COMPARISON),
                   &splitViewWidget::splitViewComparison);
-  this->actionSplitView[0].setToolTip("Show only one single Item.");
+  this->actionSplitView[0].setToolTip(tr("Show only one single Item."));
   this->actionSplitView[1].setToolTip(
       "Show two items side-by-side so that the same part of each item is visible.");
   this->actionSplitView[2].setToolTip(
@@ -1758,8 +1758,7 @@ void splitViewWidget::createMenuActions()
                   Checkable(true),
                   Checkable(this->drawZoomBox),
                   &splitViewWidget::toggleZoomBox);
-  actionZoomBox.setToolTip("Activate the Zoom Box which renders a zoomed portion of the screen and "
-                           "shows pixel information.");
+  actionZoomBox.setToolTip(tr("Activate the Zoom Box which renders a zoomed portion of the screen and shows pixel information."));
 
   if (this->isMasterView)
   {
@@ -1786,8 +1785,7 @@ void splitViewWidget::createMenuActions()
                     &splitViewWidget::toggleSeparateWindowPlaybackBoth,
                     {},
                     false);
-    this->actionSeparateView.setToolTip("Show a second window with another view to the same item. "
-                                        "Especially helpful for multi screen setups.");
+    this->actionSeparateView.setToolTip(tr("Show a second window with another view to the same item. Especially helpful for multi screen setups."));
     this->actionSeparateViewLink.setToolTip(
         "Link the second view so that any change in one view is also applied in the other view.");
     this->actionSeparateViewPlaybackBoth.setToolTip(

@@ -86,7 +86,7 @@ void StatisticsStyleControl::setStatsItem(stats::StatisticsType *item)
 {
   DEBUG_STAT_STYLE("StatisticsStyleControl::setStatsItem %s", item->typeName.toStdString().c_str());
   this->currentItem = item;
-  this->setWindowTitle("Edit statistics rendering: " + this->currentItem->typeName);
+  this->setWindowTitle(tr("Edit statistics rendering: ") + this->currentItem->typeName);
 
   if (this->currentItem->hasValueData)
   {

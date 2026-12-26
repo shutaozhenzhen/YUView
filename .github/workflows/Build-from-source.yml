@@ -30,7 +30,7 @@ jobs:
             qt_prefix: /home/runner/qt-6.7.2
             cpu: getconf _NPROCESSORS_ONLN
           - name: macOS (all from source)
-            os: macos-14
+            os: macos-15-intel   # macos-15/macos-14 在本环境映射到 arm64，不受支持；用 Intel 标签
             qt_prefix: /Users/runner/qt-6.7.2
             cpu: sysctl -n hw.logicalcpu
           - name: Windows (all from source)
@@ -76,35 +76,78 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build qtbase from source (Unix)
+      - name: Download Qt source
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          date -u
+          curl -fL --retry 3 -o "$RUNNER_TEMP/qtbase.tar.xz" \
+            https://download.qt.io/archive/qt/6.7/6.7.2/submodules/qtbase-everywhere-src-6.7.2.tar.xz
+          ls -l "$RUNNER_TEMP/qtbase.tar.xz"
+          date -u
+
+      - name: Extract Qt source (Unix)
         if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          curl -fL --retry 3 -o qtbase.tar.xz \
-            https://download.qt.io/archive/qt/6.7/6.7.2/submodules/qtbase-everywhere-src-6.7.2.tar.xz
           tar xf qtbase.tar.xz
-          cd qtbase-everywhere-src-6.7.2
-          ./configure -opensource -confirm-license -release \
-            -nomake examples -nomake tests \
-            -prefix "${{ matrix.qt_prefix }}"
-          cmake --build . --parallel $(${{ matrix.cpu }})
-          cmake --install .
+          ls qtbase-everywhere-src-6.7.2 | head
+          date -u
 
-      - name: Build qtbase from source (Windows)
+      # Windows 的 bsdtar 解 .xz 极慢（曾卡了两个多小时），改用 7-Zip，分两步解
+      - name: Extract Qt source (Windows)
         if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
         shell: cmd
         run: |
           cd /d %RUNNER_TEMP%
-          curl -fL --retry 3 -o qtbase.tar.xz https://download.qt.io/archive/qt/6.7/6.7.2/submodules/qtbase-everywhere-src-6.7.2.tar.xz
-          tar xf qtbase.tar.xz
-          cd qtbase-everywhere-src-6.7.2
+          set SEVENZ=C:\Program Files\7-Zip\7z.exe
+          if not exist "%SEVENZ%" set SEVENZ=7z
+          "%SEVENZ%" x -y -bd qtbase.tar.xz
+          "%SEVENZ%" x -y -bd qtbase.tar
+          dir /b qtbase-everywhere-src-6.7.2 | findstr /n "^" | findstr /b "[1-5]:"
+
+      - name: Configure qtbase (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qtbase-everywhere-src-6.7.2"
+          ./configure -opensource -confirm-license -release \
+            -nomake examples -nomake tests \
+            -prefix "${{ matrix.qt_prefix }}"
+          date -u
+
+      - name: Configure qtbase (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%\qtbase-everywhere-src-6.7.2
           configure.bat -opensource -confirm-license -release -nomake examples -nomake tests -prefix %QT_PREFIX%
-          cmake --build . --parallel
-          cmake --install .
+          echo CONFIGURE_DONE
         env:
           QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Build qtbase (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qtbase-everywhere-src-6.7.2"
+          cmake --build . --parallel $(${{ matrix.cpu }})
+          cmake --install .
+          date -u
+
+      - name: Build qtbase (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%\qtbase-everywhere-src-6.7.2
+          cmake --build . --parallel
+          cmake --install .
+          echo BUILD_INSTALL_DONE
 
       - name: Show Qt install (debug)
         shell: bash

@@ -33,6 +33,7 @@
 #include "SettingsDialog.h"
 
 #include <common/Functions.h>
+#include <common/TranslationHelper.h>
 #include <common/Typedef.h>
 #include <decoder/decoderDav1d.h>
 #include <decoder/decoderHM.h>

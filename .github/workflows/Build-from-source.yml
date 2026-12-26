@@ -21,10 +21,6 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
-    # 当前环境下 macOS hosted runner 拿不到机器（排队 15 分钟后报
-    # "The job was not acquired by Runner of type hosted" 并被 cancelled），
-    # 默认跳过 macOS 腿；runner 可用时把仓库变量 ENABLE_MACOS 设为 1 即可开启
-    if: ${{ !startsWith(matrix.os, 'macos') || vars.ENABLE_MACOS == '1' }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,14 +29,17 @@ jobs:
             os: ubuntu-22.04
             qt_prefix: /home/runner/qt-6.7.2
             cpu: getconf _NPROCESSORS_ONLN
-          - name: macOS (all from source)
-            os: macos-15-intel   # macos-15/macos-14 在本环境映射到 arm64，不受支持；用 Intel 标签
-            qt_prefix: /Users/runner/qt-6.7.2
-            cpu: sysctl -n hw.logicalcpu
           - name: Windows (all from source)
             os: windows-2022
             qt_prefix: D:\qt-6.7.2
             cpu: ""
+          # macOS 腿暂时移除：当前环境拿不到 macOS hosted runner
+          # （排队 15 分钟后报 "The job was not acquired by Runner of type hosted"）。
+          # 镜像可用后加回（镜像标签要用 Intel 的 macos-15-intel）：
+          # - name: macOS (all from source)
+          #   os: macos-15-intel
+          #   qt_prefix: /Users/runner/qt-6.7.2
+          #   cpu: sysctl -n hw.logicalcpu
     steps:
       - uses: actions/checkout@v4
         with:

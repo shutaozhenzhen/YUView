@@ -38,15 +38,11 @@ jobs:
     - name: Run Unittests
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-mac-native:
-    runs-on: ${{ matrix.os }}
     # 当前环境下 macOS hosted runner 拿不到机器（排队 15 分钟后报
     # "The job was not acquired by Runner of type hosted" 并被 cancelled），
     # 默认跳过；runner 可用时把仓库变量 ENABLE_MACOS 设为 1 即可开启
     if: ${{ vars.ENABLE_MACOS == '1' }}
-    strategy:
-      matrix:
-        include: 
-          - os: macos-15-intel
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@v4
       with:
@@ -66,7 +62,6 @@ jobs:
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-unix:
     runs-on: ${{ matrix.os }}
-    if: ${{ !startsWith(matrix.os, 'macos') || vars.ENABLE_MACOS == '1' }}
     strategy:
       matrix:
         include: 
@@ -76,12 +71,14 @@ jobs:
             LIBDE265_LOCAL: libde265-internals.so
             ARTIFACT_NAME: YUView.Ubuntu22.AppImage
             CPU_COUNT_COMMAND: nproc
-          - os: macos-15-intel
-            QT_FILE: qtBase_6.7.2_mac12.zip
-            LIBDE265_REMOTE: libde265.dylib
-            LIBDE265_LOCAL: libde265-internals.dylib
-            ARTIFACT_NAME: YUView-Mac15-Intel.zip
-            CPU_COUNT_COMMAND: sysctl -n hw.logicalcpu
+          # macOS 腿暂时移除：当前环境拿不到 macOS hosted runner。
+          # runner 可用后加回：
+          # - os: macos-15-intel
+          #   QT_FILE: qtBase_6.7.2_mac12.zip
+          #   LIBDE265_REMOTE: libde265.dylib
+          #   LIBDE265_LOCAL: libde265-internals.dylib
+          #   ARTIFACT_NAME: YUView-Mac15-Intel.zip
+          #   CPU_COUNT_COMMAND: sysctl -n hw.logicalcpu
     steps:
     - uses: actions/checkout@v4
       with:

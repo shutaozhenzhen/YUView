@@ -39,9 +39,10 @@ jobs:
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-mac-native:
     runs-on: ${{ matrix.os }}
-    # 当前环境下 macOS hosted runner 不可用（macos-15-intel 排队拿不到机器），
-    # 这里用 continue-on-error 让它不阻塞整体 CI
-    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
+    # 当前环境下 macOS hosted runner 拿不到机器（排队 15 分钟后报
+    # "The job was not acquired by Runner of type hosted" 并被 cancelled），
+    # 默认跳过；runner 可用时把仓库变量 ENABLE_MACOS 设为 1 即可开启
+    if: ${{ vars.ENABLE_MACOS == '1' }}
     strategy:
       matrix:
         include: 
@@ -65,7 +66,7 @@ jobs:
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-unix:
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
+    if: ${{ !startsWith(matrix.os, 'macos') || vars.ENABLE_MACOS == '1' }}
     strategy:
       matrix:
         include: 

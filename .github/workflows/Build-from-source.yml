@@ -21,6 +21,10 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
+    # 当前环境下 macOS hosted runner 拿不到机器（排队 15 分钟后报
+    # "The job was not acquired by Runner of type hosted" 并被 cancelled），
+    # 默认跳过 macOS 腿；runner 可用时把仓库变量 ENABLE_MACOS 设为 1 即可开启
+    if: ${{ !startsWith(matrix.os, 'macos') || vars.ENABLE_MACOS == '1' }}
     strategy:
       fail-fast: false
       matrix:

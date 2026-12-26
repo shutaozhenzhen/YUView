@@ -1,0 +1,192 @@
+name: CI build (from source only)
+
+# 与 Build.yml 的区别：
+#   本 workflow 不下载任何项目的预编译产物：
+#     - Qt 由 qtbase 源码(tarball)编译（缓存到 actions/cache，命中后跳过编译）
+#     - libde265 由源码编译（nolyn/libde265 的 internal 分支，含 internals 统计接口）
+#     - googletest 来自 git 子模块源码
+#   不下载：YUViewQt 的 Qt/OpenSSL 预编译包、libde265 预编译二进制、linuxdeployqt AppImage
+#   不使用：choco jom、WiX MSI 打包
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-from-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-from-source:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (all from source)
+            os: ubuntu-22.04
+            qt_prefix: /home/runner/qt-6.7.2
+            cpu: getconf _NPROCESSORS_ONLN
+          - name: macOS (all from source)
+            os: macos-14
+            qt_prefix: /Users/runner/qt-6.7.2
+            cpu: sysctl -n hw.logicalcpu
+          - name: Windows (all from source)
+            os: windows-2022
+            qt_prefix: D:\qt-6.7.2
+            cpu: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # git describe --tags 需要 tag
+          submodules: false     # .gitmodules 用的是 SSH URL，下面用 HTTPS 重写后再拉
+
+      - name: Init submodules over HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
+      # ---------- Qt: 从源码编译 qtbase（含 qmake/windeployqt/macdeployqt） ----------
+      - uses: actions/cache@v4
+        id: cache-qt
+        with:
+          path: ${{ matrix.qt_prefix }}
+          key: qtbase-6.7.2-source-${{ matrix.os }}-v1
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build python3 perl pkg-config \
+            libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxi-dev libxrender-dev \
+            libxcb1-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev \
+            libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render-util0-dev \
+            libxcb-shape0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev \
+            libxcb-xkb-dev libxcb-xinerama0-dev libxcb-xinput-dev libxcb-cursor0 \
+            libfontconfig1-dev libfreetype6-dev libdbus-1-dev libatspi2.0-dev
+
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build qtbase from source (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 -o qtbase.tar.xz \
+            https://download.qt.io/archive/qt/6.7/6.7.2/submodules/qtbase-everywhere-src-6.7.2.tar.xz
+          tar xf qtbase.tar.xz
+          cd qtbase-everywhere-src-6.7.2
+          ./configure -opensource -confirm-license -release \
+            -nomake examples -nomake tests \
+            -prefix "${{ matrix.qt_prefix }}"
+          cmake --build . --parallel $(${{ matrix.cpu }})
+          cmake --install .
+
+      - name: Build qtbase from source (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%
+          curl -fL --retry 3 -o qtbase.tar.xz https://download.qt.io/archive/qt/6.7/6.7.2/submodules/qtbase-everywhere-src-6.7.2.tar.xz
+          tar xf qtbase.tar.xz
+          cd qtbase-everywhere-src-6.7.2
+          configure.bat -opensource -confirm-license -release -nomake examples -nomake tests -prefix %QT_PREFIX%
+          cmake --build . --parallel
+          cmake --install .
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Show Qt install (debug)
+        shell: bash
+        run: ls "${{ matrix.qt_prefix }}/bin" | head -20
+
+      # ---------- libde265: 从源码编译（含 internals 统计接口） ----------
+      - name: Build libde265 from source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 -b internal https://github.com/nolyn/libde265.git de265-src
+          git -C de265-src rev-parse HEAD
+          cmake -G Ninja -S de265-src -B de265-build \
+            -DCMAKE_BUILD_TYPE=Release -DONLY_LIB=ON \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build de265-build --parallel
+          mkdir -p decoder
+          ls de265-build/libde265
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp de265-build/libde265/libde265.dll decoder/libde265-internals.dll
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            cp -L de265-build/libde265/libde265.dylib decoder/libde265-internals.dylib
+          else
+            cp -L de265-build/libde265/libde265.so decoder/libde265-internals.so
+          fi
+          ls -l decoder
+
+      # ---------- YUView: qmake + 编译 + 单测 ----------
+      - name: Build YUView (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="${{ matrix.qt_prefix }}/bin:$PATH"
+          qmake --version
+          mkdir -p build && cd build
+          qmake CONFIG+=UNITTESTS ..
+          make -j $(${{ matrix.cpu }})
+
+      - name: Build YUView (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set PATH=%QT_PREFIX%\bin;%PATH%
+          qmake --version
+          mkdir build
+          cd build
+          qmake CONFIG+=UNITTESTS ..
+          nmake
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Run unittests (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="${{ matrix.qt_prefix }}/lib:${LD_LIBRARY_PATH:-}"
+          export DYLD_LIBRARY_PATH="${{ matrix.qt_prefix }}/lib:${DYLD_LIBRARY_PATH:-}"
+          export DYLD_FRAMEWORK_PATH="${{ matrix.qt_prefix }}/lib:${DYLD_FRAMEWORK_PATH:-}"
+          export QT_QPA_PLATFORM=offscreen
+          build/YUViewUnitTest/YUViewUnitTest
+
+      - name: Run unittests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set PATH=%QT_PREFIX%\bin;%PATH%
+          set QT_QPA_PLATFORM=offscreen
+          build\YUViewUnitTest\YUViewUnitTest.exe
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YUView-fromsource-${{ matrix.os }}
+          path: |
+            decoder
+            build/YUViewApp/YUView
+            build/YUViewApp/YUView.exe
+            build/YUViewApp/YUView.app/Contents/MacOS/YUView
+            build/YUViewUnitTest/YUViewUnitTest
+            build/YUViewUnitTest/YUViewUnitTest.exe
+          if-no-files-found: warn

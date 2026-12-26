@@ -94,6 +94,15 @@ jobs:
         unzip -qa Qt.zip
         echo "$GITHUB_WORKSPACE/../../YUViewQt/YUViewQt/Qt/bin" >> $GITHUB_PATH
       shell: bash
+    # qtBase_6.7.2_ubuntu20.zip 是在 Ubuntu 20.04 上编的，qmake 依赖 focal 的 ICU 66；
+    # 在 ubuntu-22.04 上（ICU 70）跑会报 libicui18n.so.66: cannot open shared object file
+    - name: Install libicu66 for the prebuilt Qt (Linux)
+      run: |
+        curl -fL -o /tmp/libicu66.deb http://archive.ubuntu.com/ubuntu/pool/main/i/icu/libicu66_66.1-2ubuntu2.1_amd64.deb
+        mkdir -p /opt/icu66
+        sudo dpkg -x /tmp/libicu66.deb /opt/icu66
+        echo "LD_LIBRARY_PATH=/opt/icu66/usr/lib/x86_64-linux-gnu" >> $GITHUB_ENV
+      if: matrix.os == 'ubuntu-22.04'
     - name: Install Linuxdeployqt
       run: |
         curl -L https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage -o linuxdeployqt-6-x86_64.AppImage

@@ -9,6 +9,12 @@ name: i18n (update translations)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'translations/**'
+      - 'tools/i18n/**'
+      - 'YUViewLib/ui/**.ui'
+      - '.github/workflows/i18n.yml'
 
 jobs:
   update-translations:

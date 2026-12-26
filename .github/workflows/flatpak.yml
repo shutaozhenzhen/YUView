@@ -20,23 +20,26 @@ on:
 jobs:
   flatpak-builder:
     name: "Flatpak Builder"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
-      image: docker.io/bilelmoussaoui/flatpak-github-actions
+      # 原镜像 docker.io/bilelmoussaoui/flatpak-github-actions 的镜像层已损坏
+      # （docker pull 解压层时报 archive/tar: invalid tar header），
+      # 仓库也已迁移到 flatpak/flatpak-github-actions，镜像改用它维护的 ghcr 版本
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-5.15-25.08
       options: --privileged
     steps:
-    - uses: actions/checkout@v2
-    - uses: bilelmoussaoui/flatpak-github-actions@v2
+    - uses: actions/checkout@v4
+    - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
       with:
         bundle: "YUView.flatpak"
         manifest-path: "de.rwth_aachen.ient.YUView.yaml"
-    - name: Upload Release
-      uses: actions/upload-release-asset@v1.0.1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
       with:
-        upload_url: ${{ github.event.release.upload_url }}
-        asset_path: YUView.flatpak
-        asset_name: YUView.flatpak
-        asset_content_type: application/zip
-      if: github.event_name == 'release' 
+        name: YUView.flatpak
+        path: YUView.flatpak
+    - name: Upload Release
+      uses: softprops/action-gh-release@v1
+      if: github.event_name == 'release'
+      with:
+        files: YUView.flatpak

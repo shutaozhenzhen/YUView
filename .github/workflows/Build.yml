@@ -12,8 +12,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-20.04
-            INSTALL_LIBS: libgl1-mesa-dev libxkbcommon-x11-0 libpcre2-16-0 qt5-default
+          - os: ubuntu-22.04
+            INSTALL_LIBS: libgl1-mesa-dev libxkbcommon-x11-0 libpcre2-16-0 qtbase5-dev libqt5opengl5-dev
             QMAKE_COMMAND: qmake
           - os: ubuntu-22.04
             INSTALL_LIBS: qt6-base-dev
@@ -26,7 +26,7 @@ jobs:
     - name: Install Linux packages
       run: |
         sudo apt-get update
-        sudo apt-get install ${{matrix.INSTALL_LIBS}}
+        sudo apt-get install -y ${{matrix.INSTALL_LIBS}}
     - name: Build
       run: |
         cd $GITHUB_WORKSPACE
@@ -38,11 +38,13 @@ jobs:
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-mac-native:
     runs-on: ${{ matrix.os }}
+    # 当前环境下 macOS hosted runner 不可用（macos-15-intel 排队拿不到机器），
+    # 这里用 continue-on-error 让它不阻塞整体 CI
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       matrix:
         include: 
-          - os: macos-13
-          - os: macos-14
+          - os: macos-15-intel
     steps:
     - uses: actions/checkout@v4
       with:
@@ -62,26 +64,21 @@ jobs:
       run: $GITHUB_WORKSPACE/build/YUViewUnitTest/YUViewUnitTest
   build-unix:
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       matrix:
         include: 
-          - os: ubuntu-20.04
+          - os: ubuntu-22.04
             QT_FILE: qtBase_6.7.2_ubuntu20.zip
             LIBDE265_REMOTE: libde265.so
             LIBDE265_LOCAL: libde265-internals.so
-            ARTIFACT_NAME: YUView.Ubuntu20.AppImage
+            ARTIFACT_NAME: YUView.Ubuntu22.AppImage
             CPU_COUNT_COMMAND: nproc
-          - os: macos-12
+          - os: macos-15-intel
             QT_FILE: qtBase_6.7.2_mac12.zip
             LIBDE265_REMOTE: libde265.dylib
             LIBDE265_LOCAL: libde265-internals.dylib
-            ARTIFACT_NAME: YUView-Mac12-Monterey.zip
-            CPU_COUNT_COMMAND: sysctl -n hw.logicalcpu
-          - os: macos-14
-            QT_FILE: qtBase_6.7.2_mac14.zip
-            LIBDE265_REMOTE: libde265.dylib
-            LIBDE265_LOCAL: libde265-internals.dylib
-            ARTIFACT_NAME: YUView-Mac12-Sonoma.zip
+            ARTIFACT_NAME: YUView-Mac15-Intel.zip
             CPU_COUNT_COMMAND: sysctl -n hw.logicalcpu
     steps:
     - uses: actions/checkout@v4
@@ -101,12 +98,12 @@ jobs:
       run: |
         curl -L https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage -o linuxdeployqt-6-x86_64.AppImage
         chmod a+x linuxdeployqt-6-x86_64.AppImage
-      if: matrix.os == 'ubuntu-20.04'
+      if: matrix.os == 'ubuntu-22.04'
     - name: Install Linux packages
       run: |
         sudo apt-get update
-        sudo apt-get install libgl1-mesa-dev libxkbcommon-x11-0 libpcre2-16-0 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-dev libatspi2.0-dev libfuse2
-      if: matrix.os == 'ubuntu-20.04'
+        sudo apt-get install -y libgl1-mesa-dev libxkbcommon-x11-0 libpcre2-16-0 '^libxcb.*-dev' libx11-xcb-dev libglu1-mesa-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-dev libatspi2.0-dev libfuse2
+      if: matrix.os == 'ubuntu-22.04'
     - name: Install libde265
       run: |
         curl -L https://github.com/ChristianFeldmann/libde265/releases/download/v1.1/${{matrix.LIBDE265_REMOTE}} -o ${{matrix.LIBDE265_LOCAL}}
@@ -131,7 +128,7 @@ jobs:
         zip -r ${{matrix.ARTIFACT_NAME}} YUView.app/
         mkdir $GITHUB_WORKSPACE/artifacts
         cp ${{matrix.ARTIFACT_NAME}} $GITHUB_WORKSPACE/artifacts/
-      if: matrix.os == 'macos-12' || matrix.os == 'macos-14'
+      if: startsWith(matrix.os, 'macos')
     - name: Build Appimage (Linux)
       run: |
         cd build
@@ -140,7 +137,7 @@ jobs:
         mv YUView-*.AppImage YUView.AppImage
         mkdir $GITHUB_WORKSPACE/artifacts
         cp YUView.AppImage $GITHUB_WORKSPACE/artifacts/
-      if: matrix.os == 'ubuntu-20.04'
+      if: matrix.os == 'ubuntu-22.04'
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
@@ -156,13 +153,13 @@ jobs:
     strategy:
       matrix:
         include: 
-          - os: windows-2019
+          - os: windows-2022
             auto_update: true
-            ARTIFACT_NAME: YUView-Win2019.zip
+            ARTIFACT_NAME: YUView-Win2022.zip
             QT_FILE: qtBase_6.7.2_win2019.zip
-          - os: windows-2019
+          - os: windows-2022
             auto_update: false
-            ARTIFACT_NAME: YUView-Win2019-noautoupdate.zip
+            ARTIFACT_NAME: YUView-Win2022-noautoupdate.zip
             QT_FILE: qtBase_6.7.2_win2019.zip
     steps:
     - uses: actions/checkout@v4
@@ -176,7 +173,7 @@ jobs:
         mkdir -p YUViewQt/YUViewQt
         cd YUViewQt/YUViewQt
         curl -L https://github.com/ChristianFeldmann/YUViewQt/releases/download/QtBase-6.7.2/${{matrix.QT_FILE}} -o Qt.zip
-        7z x  Qt.zip
+        & "${env:ProgramFiles}\7-Zip\7z.exe" x -y Qt.zip
         echo "${{ github.workspace }}\..\..\YUViewQt\YUViewQt\Qt\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
     - name: Install libde265
       run: |
@@ -184,13 +181,13 @@ jobs:
         curl -L https://raw.githubusercontent.com/ChristianFeldmann/libde265/master/COPYING -o libde265License.txt
     - name: Install jom
       run: |
-        choco install jom
+        choco install jom -y
     - name: Install openSSL
       run: |
         mkdir openSSL
         cd openSSL
         curl -L https://github.com/ChristianFeldmann/YUViewQt/releases/download/openSSL1.1.1w/openSSL_1_1_1w_win2019.zip -o openSSL.zip
-        7z x openSSL.zip
+        & "${env:ProgramFiles}\7-Zip\7z.exe" x -y openSSL.zip
         cd ..
     - name: Activate auto update
       run: sed -i -- "s/#define UPDATE_FEATURE_ENABLE 0/#define UPDATE_FEATURE_ENABLE 1/g" YUViewLib/src/common/Typedef.h
@@ -223,11 +220,15 @@ jobs:
         cd ..
         python deployment/versioning.py -d deploy -o deploy/versioninfo.txt
         mkdir artifacts
-        7z a artifacts/YUView-Win.zip ./deploy/*
+        & "${env:ProgramFiles}\7-Zip\7z.exe" a artifacts/YUView-Win.zip ./deploy/*
     - name: Wix Windows
       run: |
         cd ${{ github.workspace }}/deployment/wix
-        cp 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\VC\Redist\MSVC\v142\MergeModules\Microsoft_VC142_CRT_x64.msm' .
+        # 切到 windows-2022/VS2022 后，CRT merge module 从 v142 变成 v143，且目录带版本号，
+        # 用 PowerShell 递归查找（YUView.wxs 里 Merge 的 SourceFile 仍叫 Microsoft_VC142_CRT_x64.msm，改名拷过去即可）
+        $msm = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Redist\MSVC' -Recurse -Filter 'Microsoft_VC143_CRT_x64.msm' | Select-Object -First 1
+        if (-not $msm) { throw 'Microsoft_VC143_CRT_x64.msm not found' }
+        Copy-Item $msm.FullName .\Microsoft_VC142_CRT_x64.msm -Force
         & "C:\Program Files (x86)\WiX Toolset v3.14\bin\heat.exe" dir ../../deploy -gg -dr APPLICATIONFOLDER -srd -sreg -cg YUViewComponents -out harvestedDirectory.wxs
         & "C:\Program Files (x86)\WiX Toolset v3.14\bin\candle.exe" -dConfiguration=Release -dOutDir=bin/Release/ '-dTargetExt=.msi' '-dTargetFileName=YUViewSetup.msi' -dTargetName=YUViewSetup -out obj/Release/ -arch x64 -ext "C:\Program Files (x86)\WiX Toolset v3.14\bin\WixUIExtension.dll" YUView.wxs
         & "C:\Program Files (x86)\WiX Toolset v3.14\bin\candle.exe" -dConfiguration=Release -dOutDir=bin/Release/ '-dTargetExt=.msi' '-dTargetFileName=YUViewSetup.msi' -dTargetName=YUViewSetup -out obj/Release/ -arch x64 harvestedDirectory.wxs

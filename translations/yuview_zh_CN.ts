@@ -950,6 +950,21 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         </message>
     </context>
     <context>
+        <name>QObject</name>
+        <message>
+            <location filename="../YUViewLib/src/playlistitem/playlistItems.cpp" line="+61" />
+            <source>Open image sequence</source>
+            <translation>打开图像序列</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>This image can be opened as an image sequence. Do you want to open it as an image sequence (Yes) or as a single static image (No)?
+</source>
+            <translation>该图像可以作为图像序列打开。要作为图像序列打开（是）还是作为单张静态图像打开（否）？
+</translation>
+        </message>
+    </context>
+    <context>
         <name>SettingsDialog</name>
         <message>
             <location filename="../YUViewLib/ui/settingsDialog.ui" line="+14" />

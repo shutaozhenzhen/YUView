@@ -235,7 +235,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>平面</translation>
         </message>
         <message>
-            <location line="+9" />
+            <location line="+35" />
             <location line="+3" />
             <location line="+7" />
             <location line="+3" />
@@ -248,7 +248,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>YUV 平面顺序</translation>
         </message>
         <message>
-            <location line="+7" />
+            <location line="-42" />
             <location line="+3" />
             <location line="+10" />
             <location line="+3" />
@@ -256,12 +256,25 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>是否只有 UV（以及 A，若有）平面是交错的？</translation>
         </message>
         <message>
-            <location line="+3" />
+            <location line="-10" />
             <source>UV(A) Interleaved</source>
             <translation>UV(A) 交错</translation>
         </message>
         <message>
+            <location line="+43" />
+            <location line="+3" />
             <location line="+10" />
+            <location line="+3" />
+            <source>Pack bytes per plane according to the PYUV specification.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location line="-10" />
+            <source>Byte packing (PYUV)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location line="+23" />
             <location line="+3" />
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Are the YUV values planar or packed? For a packed file, all values are sorted by pixels. E.g: In case of 4:2:2 subsampling, there are 2 luma (Y) values, one chroma U value and one chroma V value packed together per pixel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;YUV 数值是平面还是打包存储？对于打包文件，所有值按像素排列。例如在 4:2:2 采样下，每个像素打包 2 个亮度（Y）值、1 个色度 U 值和 1 个色度 V 值。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
@@ -343,7 +356,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         <name>MainWindow</name>
         <message>
             <location filename="../YUViewLib/ui/mainwindow.ui" line="+20" />
-            <location filename="../YUViewLib/src/ui/Mainwindow.cpp" line="+570" />
+            <location filename="../YUViewLib/src/ui/Mainwindow.cpp" line="+568" />
             <source>YUView</source>
             <translation type="unfinished" />
         </message>
@@ -393,7 +406,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>打开...</translation>
         </message>
         <message>
-            <location filename="../YUViewLib/src/ui/Mainwindow.cpp" line="-495" />
+            <location filename="../YUViewLib/src/ui/Mainwindow.cpp" line="-493" />
             <source>Separate View</source>
             <translation>独立视图</translation>
         </message>
@@ -410,7 +423,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
 </translation>
         </message>
         <message>
-            <location line="+49" />
+            <location line="+47" />
             <source>&amp;File</source>
             <translation>文件(&amp;F)</translation>
         </message>
@@ -686,12 +699,12 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         </message>
         <message>
             <location line="+1" />
-            <location line="+524" />
+            <location line="+523" />
             <source>Clear Settings</source>
             <translation>清除设置</translation>
         </message>
         <message>
-            <location line="-508" />
+            <location line="-507" />
             <source>&amp;%1 %2</source>
             <translation>&amp;%1 %2</translation>
         </message>
@@ -718,7 +731,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>无法加载资源中的 html 文件。</translation>
         </message>
         <message>
-            <location line="+92" />
+            <location line="+91" />
             <source>Select screenshot mode</source>
             <translation>选择截图模式</translation>
         </message>
@@ -821,7 +834,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
     <context>
         <name>PlaylistTreeWidget</name>
         <message>
-            <location filename="../YUViewLib/src/ui/widgets/PlaylistTreeWidget.cpp" line="+145" />
+            <location filename="../YUViewLib/src/ui/widgets/PlaylistTreeWidget.cpp" line="+148" />
             <source>Item</source>
             <translation>条目</translation>
         </message>
@@ -831,7 +844,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>缓冲</translation>
         </message>
         <message>
-            <location line="+296" />
+            <location line="+300" />
             <source>Open File...</source>
             <translation>打开文件...</translation>
         </message>
@@ -866,17 +879,23 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>复制条目</translation>
         </message>
         <message>
-            <location line="+380" />
+            <location line="+377" />
+            <location line="+18" />
             <source>Save Playlist</source>
             <translation>保存播放列表</translation>
         </message>
         <message>
-            <location line="+2" />
+            <location line="-16" />
             <source>Playlist Files (*.yuvplaylist)</source>
             <translation>播放列表文件 (*.yuvplaylist)</translation>
         </message>
         <message>
-            <location line="+27" />
+            <location line="+17" />
+            <source>Could not save playlist to "%1": %2</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location line="+17" />
             <source>Load playlist...</source>
             <translation>加载播放列表...</translation>
         </message>
@@ -897,7 +916,8 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         </message>
         <message>
             <location line="+39" />
-            <location line="+15" />
+            <location line="+13" />
+            <location line="+16" />
             <location line="+7" />
             <source>Error loading playlist.</source>
             <translation>加载播放列表出错。</translation>
@@ -913,7 +933,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <translation>无法识别该播放列表文件格式。</translation>
         </message>
         <message>
-            <location line="+54" />
+            <location line="+52" />
             <location line="+6" />
             <source>Item changed</source>
             <translation>条目已变更</translation>
@@ -927,21 +947,6 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <location line="+6" />
             <source>It is really recommended to reload the changed items. YUView does not always buffer all data from the items. We can not guarantee that the data you are shown is correct anymore. For the shown values, there is no indication if they are old or new. Parsing of statistics files may fail. So again:  Do you want to reload the item(s)?</source>
             <translation>强烈建议重新加载已变化的条目。YUView 不总是缓存条目的全部数据，无法保证显示的数据仍然正确；显示的值也没有标记新旧。解析统计文件可能失败。再次确认：要重新加载这些条目吗？</translation>
-        </message>
-    </context>
-    <context>
-        <name>QObject</name>
-        <message>
-            <location filename="../YUViewLib/src/playlistitem/playlistItems.cpp" line="+61" />
-            <source>Open image sequence</source>
-            <translation>打开图像序列</translation>
-        </message>
-        <message>
-            <location line="+1" />
-            <source>This image can be opened as an image sequence. Do you want to open it as an image sequence (Yes) or as a single static image (No)?
-</source>
-            <translation>该图像可以作为图像序列打开。要作为图像序列打开（是）还是作为单张静态图像打开（否）？
-</translation>
         </message>
     </context>
     <context>
@@ -1530,12 +1535,12 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         </message>
         <message>
             <location line="+63" />
-            <location line="+362" />
+            <location line="+361" />
             <source>Language</source>
             <translation>语言</translation>
         </message>
         <message>
-            <location line="-360" />
+            <location line="-359" />
             <source>System default</source>
             <translation>跟随系统</translation>
         </message>
@@ -1623,7 +1628,7 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
             <translation>选择日志文件的保存位置。</translation>
         </message>
         <message>
-            <location line="+11" />
+            <location line="+10" />
             <source>Error opening file</source>
             <translation>打开文件出错</translation>
         </message>
@@ -2061,7 +2066,7 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
             <translation>编辑统计绘制方式：</translation>
         </message>
         <message>
-            <location line="+153" />
+            <location line="+154" />
             <source>Select color range minimum</source>
             <translation>选择色彩范围最小值</translation>
         </message>
@@ -2598,12 +2603,12 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
     <context>
         <name>splitViewWidget</name>
         <message>
-            <location filename="../YUViewLib/src/ui/views/SplitViewWidget.cpp" line="+1198" />
+            <location filename="../YUViewLib/src/ui/views/SplitViewWidget.cpp" line="+1197" />
             <source>Custom grid</source>
             <translation>自定义网格</translation>
         </message>
         <message>
-            <location line="+504" />
+            <location line="+505" />
             <source>Show only one single Item.</source>
             <translation>仅显示单个条目。</translation>
         </message>
@@ -2777,7 +2782,7 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
     <context>
         <name>video::VideoCache</name>
         <message>
-            <location filename="../YUViewLib/src/video/VideoCache.cpp" line="+1466" />
+            <location filename="../YUViewLib/src/video/caching/VideoCache.cpp" line="+1331" />
             <source>Test error</source>
             <translation>测试出错</translation>
         </message>
@@ -2800,7 +2805,7 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
     <context>
         <name>video::rgb::videoHandlerRGB</name>
         <message>
-            <location filename="../YUViewLib/src/video/rgb/videoHandlerRGB.cpp" line="+269" />
+            <location filename="../YUViewLib/src/video/rgb/videoHandlerRGB.cpp" line="+283" />
             <source>Custom...</source>
             <translation>自定义...</translation>
         </message>
@@ -2808,7 +2813,7 @@ We have collected a more detailed log. Do you want to save it to disk?</source>
     <context>
         <name>video::yuv::videoHandlerYUV</name>
         <message>
-            <location filename="../YUViewLib/src/video/yuv/videoHandlerYUV.cpp" line="+2734" />
+            <location filename="../YUViewLib/src/video/yuv/videoHandlerYUV.cpp" line="+2636" />
             <source>Custom...</source>
             <translation>自定义...</translation>
         </message>

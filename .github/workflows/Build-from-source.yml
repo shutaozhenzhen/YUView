@@ -1,9 +1,10 @@
 name: CI build (from source only)
 
 # Builds everything from source on top of the upstream v2.16 baseline (CMake + Qt 6.12):
-#   - Qt 6.12.0 (qtbase) is compiled from the official source tarball, then cached
-#   - YUView is configured/built with CMake (Ninja) and the unit tests are run
-#   - Windows: the Qt runtime is bundled with the windeployqt from our own Qt build
+#   job `qt`    - compiles Qt 6.12.0 (qtbase) from the official source tarball and keeps it as an
+#                 artifact (so a failing YUView build does not throw the Qt build away)
+#   job `build` - configures/builds YUView with CMake (Ninja), runs the unit tests and (Windows)
+#                 bundles the Qt runtime with the windeployqt from our own Qt build
 # Nothing prebuilt (Qt/OpenSSL/libde265 binaries from the YUViewQt releases) is downloaded.
 # The decoder tests need test bitstreams that are only available in upstream's Azure blob
 # storage, so they are excluded from the test run here.
@@ -17,39 +18,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-from-source:
-    name: ${{ matrix.name }}
+  qt:
+    name: Qt 6.12.0 from source (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Linux (all from source)
-            os: ubuntu-22.04
+          - os: ubuntu-24.04                       # GCC 13 needed for C++20 <format>
             qt_prefix: /home/runner/qt-6.12.0
             cpu: getconf _NPROCESSORS_ONLN
-          - name: Windows (all from source)
-            os: windows-2022
+          - os: windows-2022
             qt_prefix: D:\qt-6.12.0
             cpu: ""
-          # macOS leg is not enabled: this fork cannot acquire macOS hosted runners.
-          # Add an entry with `os: macos-26-intel` when runners become available.
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0        # git describe --tags (version string)
-          submodules: false     # .gitmodules uses SSH URLs, rewritten to HTTPS below
-
-      - name: Init submodules over HTTPS
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-          git submodule sync --recursive
-          git submodule update --init --recursive
-
-      # ---------- Qt: build qtbase from source (cmake installs qmake/windeployqt too) ----------
       - uses: actions/cache@v4
         id: cache-qt
         with:
@@ -57,7 +40,7 @@ jobs:
           key: qtbase-6.12.0-source-${{ matrix.os }}-v1
 
       - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.cache-qt.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -142,16 +125,74 @@ jobs:
           cmake --install .
           echo BUILD_INSTALL_DONE
 
-      - name: Show Qt install (debug)
+      - name: Show Qt install
         shell: bash
         run: ls "${{ matrix.qt_prefix }}/bin" | head -20
 
-      # ---------- YUView: CMake + unit tests ----------
+      - name: Upload Qt
+        uses: actions/upload-artifact@v4
+        with:
+          name: qt-6.12.0-${{ matrix.os }}
+          path: ${{ matrix.qt_prefix }}
+          if-no-files-found: error
+
+  build:
+    name: YUView from source (${{ matrix.os }})
+    needs: qt
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            qt_prefix: /home/runner/qt-6.12.0
+            cpu: getconf _NPROCESSORS_ONLN
+          - os: windows-2022
+            qt_prefix: D:\qt-6.12.0
+            cpu: ""
+          # macOS leg is not enabled: this fork cannot acquire macOS hosted runners.
+          # Add an entry with `os: macos-26-intel` when runners become available.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # git describe --tags (version string)
+          submodules: false     # .gitmodules uses SSH URLs, rewritten to HTTPS below
+
+      - name: Init submodules over HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
+      - name: Download Qt
+        uses: actions/download-artifact@v4
+        with:
+          name: qt-6.12.0-${{ matrix.os }}
+          path: ${{ matrix.qt_prefix }}
+
+      - name: Install Linux runtime dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-xcb-dev libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev \
+            libxcb-randr0-dev libxcb-render-util0-dev libxcb-shape0-dev libxcb-xkb-dev \
+            libxcb-cursor0 libfontconfig1-dev libfreetype6-dev libdbus-1-dev libatspi2.0-dev
+
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Configure and build YUView (Unix)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
+          chmod +x "${{ matrix.qt_prefix }}/bin/qt-cmake" 2>/dev/null || true
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DYUVIEW_BUILD_TESTS=ON \

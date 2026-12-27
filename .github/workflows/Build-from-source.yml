@@ -153,6 +153,12 @@ jobs:
           fetch-depth: 0        # git describe --tags (version string)
           submodules: false     # .gitmodules uses SSH URLs, rewritten to HTTPS below
 
+      # the fork has no tags: fetch the upstream tags so that `git describe --tags` (version
+      # string in CMakeLists.txt) yields something like v2.16-3-g<hash>
+      - name: Fetch upstream tags
+        shell: bash
+        run: git fetch --tags --no-recurse-submodules https://github.com/IENT/YUView.git 'refs/tags/*:refs/tags/*' || true
+
       - name: Init submodules over HTTPS
         shell: bash
         run: |

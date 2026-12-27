@@ -464,5 +464,8 @@
   "Slot 5": "存档位 5",
   "Slot 6": "存档位 6",
   "Slot 7": "存档位 7",
-  "Slot 8": "存档位 8"
+  "Slot 8": "存档位 8",
+  "Pack bytes per plane according to the PYUV specification.": "按 PYUV 规范对每个平面的字节进行打包。",
+  "Byte packing (PYUV)": "字节打包 (PYUV)",
+  "Could not save playlist to \"%1\": %2": "无法保存播放列表到 \"%1\"：%2"
 }

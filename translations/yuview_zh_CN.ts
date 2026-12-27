@@ -266,12 +266,12 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
             <location line="+10" />
             <location line="+3" />
             <source>Pack bytes per plane according to the PYUV specification.</source>
-            <translation type="unfinished" />
+            <translation>按 PYUV 规范对每个平面的字节进行打包。</translation>
         </message>
         <message>
             <location line="-10" />
             <source>Byte packing (PYUV)</source>
-            <translation type="unfinished" />
+            <translation>字节打包 (PYUV)</translation>
         </message>
         <message>
             <location line="+23" />
@@ -892,7 +892,7 @@ How is the chroma component subsampled? Various subsamplings are supported:&lt;b
         <message>
             <location line="+17" />
             <source>Could not save playlist to "%1": %2</source>
-            <translation type="unfinished" />
+            <translation>无法保存播放列表到 "%1"：%2</translation>
         </message>
         <message>
             <location line="+17" />

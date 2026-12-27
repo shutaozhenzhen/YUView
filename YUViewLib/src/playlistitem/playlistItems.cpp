@@ -43,6 +43,7 @@
 #include "playlistItemText.h"
 
 #include <QInputDialog>
+#include <QObject>
 #include <QMessageBox>
 #include <QStringList>
 
@@ -57,8 +58,8 @@ playlistItem *openImageFileOrSequence(QWidget *parent, const QString &fileName)
     // This is not only one image, but a sequence of images. Ask the user how to open it.
     QMessageBox::StandardButton choice = QMessageBox::question(
         parent,
-        tr("Open image sequence"),
-        tr("This image can be opened as an image sequence. Do you want to open it as an image sequence (Yes) or as a single static image (No)?\n"),
+        QObject::tr("Open image sequence"),
+        QObject::tr("This image can be opened as an image sequence. Do you want to open it as an image sequence (Yes) or as a single static image (No)?\n"),
         QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
         QMessageBox::Yes);
     if (choice == QMessageBox::Yes)

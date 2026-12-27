@@ -142,7 +142,7 @@ VideoCacheInfoWidget::VideoCacheInfoWidget(QWidget *parent) : QWidget(parent)
   statusWidget->setMinimumHeight(20);
 
   // Create a QGroupBox with text label inside
-  QGroupBox *groupBox = new QGroupBox("Details", this);
+  QGroupBox *groupBox = new QGroupBox(tr("Details"), this);
   groupBox->setCheckable(true);
   QVBoxLayout *vbox = new QVBoxLayout;
   cachingInfoLabel  = new QLabel("", this);

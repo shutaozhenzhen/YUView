@@ -236,9 +236,8 @@ void StatisticsStyleControl_ColorMapEditor::done(int r)
   if (dublicates)
   {
     if (QMessageBox::question(this,
-                              "Dublicate Items",
-                              "There are dublicate items in the list. Only the last value of "
-                              "dublicates will be set in the map. Do you want to continue?") ==
+                              tr("Dublicate Items"),
+                              tr("There are dublicate items in the list. Only the last value of dublicates will be set in the map. Do you want to continue?")) ==
         QMessageBox::Yes)
     {
       QDialog::done(r);

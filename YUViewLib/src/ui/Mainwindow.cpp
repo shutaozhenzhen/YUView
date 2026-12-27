@@ -72,7 +72,7 @@ MainWindow::MainWindow(bool useAlternativeSources, QWidget *parent) : QMainWindo
     panelsVisible[i] = false;
 
   // Initialize the separate window
-  separateViewWindow.setWindowTitle("Separate View");
+  separateViewWindow.setWindowTitle(tr("Separate View"));
   separateViewWindow.setGeometry(0, 0, 300, 600);
 
   connect(ui.displaySplitView,
@@ -207,7 +207,7 @@ MainWindow::MainWindow(bool useAlternativeSources, QWidget *parent) : QMainWindo
   {
     QMessageBox::StandardButton resBtn =
         QMessageBox::question(this,
-                              "Restore Playlist",
+                              tr("Restore Playlist"),
                               tr("It looks like YUView crashed the last time you used it. We are "
                                  "sorry about that. However, we have an autosave of the playlist "
                                  "you were working with. Do you want to restore this playlist?\n"),
@@ -257,9 +257,9 @@ void MainWindow::createMenusAndActions()
 
   auto fileMenu = menuBar()->addMenu(tr("&File"));
   addActionToMenu(
-      fileMenu, "&Open File...", this, &MainWindow::showFileOpenDialog, Qt::CTRL | Qt::Key_O);
+      fileMenu, tr("&Open File..."), this, &MainWindow::showFileOpenDialog, Qt::CTRL | Qt::Key_O);
 
-  auto recentFileMenu = fileMenu->addMenu("Recent Files");
+  auto recentFileMenu = fileMenu->addMenu(tr("Recent Files"));
   for (int i = 0; i < MAX_RECENT_FILES; i++)
   {
     this->recentFileActions[i] = new QAction(this);
@@ -270,27 +270,27 @@ void MainWindow::createMenusAndActions()
 
   fileMenu->addSeparator();
   addActionToMenu(
-      fileMenu, "&Add Text Frame", ui.playlistTreeWidget, &PlaylistTreeWidget::addTextItem);
+      fileMenu, tr("&Add Text Frame"), ui.playlistTreeWidget, &PlaylistTreeWidget::addTextItem);
   addActionToMenu(fileMenu,
-                  "&Add Difference Sequence",
+                  tr("&Add Difference Sequence"),
                   ui.playlistTreeWidget,
                   &PlaylistTreeWidget::addDifferenceItem);
   addActionToMenu(
-      fileMenu, "&Add Overlay", ui.playlistTreeWidget, &PlaylistTreeWidget::addOverlayItem);
+      fileMenu, tr("&Add Overlay"), ui.playlistTreeWidget, &PlaylistTreeWidget::addOverlayItem);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Delete Item", this, &MainWindow::deleteSelectedItems, Qt::Key_Delete);
+  addActionToMenu(fileMenu, tr("&Delete Item"), this, &MainWindow::deleteSelectedItems, Qt::Key_Delete);
   fileMenu->addSeparator();
   addActionToMenu(fileMenu,
-                  "&Save Playlist...",
+                  tr("&Save Playlist..."),
                   ui.playlistTreeWidget,
                   &PlaylistTreeWidget::savePlaylistToFile,
                   Qt::CTRL | Qt::Key_S);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Save Screenshot...", this, &MainWindow::saveScreenshot);
+  addActionToMenu(fileMenu, tr("&Save Screenshot..."), this, &MainWindow::saveScreenshot);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "&Settings...", this, &MainWindow::showSettingsWindow);
+  addActionToMenu(fileMenu, tr("&Settings..."), this, &MainWindow::showSettingsWindow);
   fileMenu->addSeparator();
-  addActionToMenu(fileMenu, "Exit", this, &MainWindow::close);
+  addActionToMenu(fileMenu, tr("Exit"), this, &MainWindow::close);
 
   // On Mac, the key to delete an item is backspace. We will add this for all platforms
   auto backSpaceDelete = new QShortcut(QKeySequence(Qt::Key_Backspace), this);
@@ -298,68 +298,68 @@ void MainWindow::createMenusAndActions()
 
   auto viewMenu = menuBar()->addMenu(tr("&View"));
   // Sub menu save/load state
-  auto saveStateMenu = viewMenu->addMenu("Save View State");
+  auto saveStateMenu = viewMenu->addMenu(tr("Save View State"));
   addActionToMenu(saveStateMenu,
-                  "Slot 1",
+                  tr("Slot 1"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState1,
                   Qt::CTRL | Qt::Key_1);
   addActionToMenu(saveStateMenu,
-                  "Slot 2",
+                  tr("Slot 2"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState2,
                   Qt::CTRL | Qt::Key_2);
   addActionToMenu(saveStateMenu,
-                  "Slot 3",
+                  tr("Slot 3"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState3,
                   Qt::CTRL | Qt::Key_3);
   addActionToMenu(saveStateMenu,
-                  "Slot 4",
+                  tr("Slot 4"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState4,
                   Qt::CTRL | Qt::Key_4);
   addActionToMenu(saveStateMenu,
-                  "Slot 5",
+                  tr("Slot 5"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState5,
                   Qt::CTRL | Qt::Key_5);
   addActionToMenu(saveStateMenu,
-                  "Slot 6",
+                  tr("Slot 6"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState6,
                   Qt::CTRL | Qt::Key_6);
   addActionToMenu(saveStateMenu,
-                  "Slot 7",
+                  tr("Slot 7"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState7,
                   Qt::CTRL | Qt::Key_7);
   addActionToMenu(saveStateMenu,
-                  "Slot 8",
+                  tr("Slot 8"),
                   &stateHandler,
                   &ViewStateHandler::saveViewState8,
                   Qt::CTRL | Qt::Key_8);
 
-  auto loadStateMenu = viewMenu->addMenu("Restore View State");
+  auto loadStateMenu = viewMenu->addMenu(tr("Restore View State"));
   addActionToMenu(
-      loadStateMenu, "Slot 1", &stateHandler, &ViewStateHandler::loadViewState1, Qt::Key_1);
+      loadStateMenu, tr("Slot 1"), &stateHandler, &ViewStateHandler::loadViewState1, Qt::Key_1);
   addActionToMenu(
-      loadStateMenu, "Slot 2", &stateHandler, &ViewStateHandler::loadViewState2, Qt::Key_2);
+      loadStateMenu, tr("Slot 2"), &stateHandler, &ViewStateHandler::loadViewState2, Qt::Key_2);
   addActionToMenu(
-      loadStateMenu, "Slot 3", &stateHandler, &ViewStateHandler::loadViewState3, Qt::Key_3);
+      loadStateMenu, tr("Slot 3"), &stateHandler, &ViewStateHandler::loadViewState3, Qt::Key_3);
   addActionToMenu(
-      loadStateMenu, "Slot 4", &stateHandler, &ViewStateHandler::loadViewState4, Qt::Key_4);
+      loadStateMenu, tr("Slot 4"), &stateHandler, &ViewStateHandler::loadViewState4, Qt::Key_4);
   addActionToMenu(
-      loadStateMenu, "Slot 5", &stateHandler, &ViewStateHandler::loadViewState5, Qt::Key_5);
+      loadStateMenu, tr("Slot 5"), &stateHandler, &ViewStateHandler::loadViewState5, Qt::Key_5);
   addActionToMenu(
-      loadStateMenu, "Slot 6", &stateHandler, &ViewStateHandler::loadViewState6, Qt::Key_6);
+      loadStateMenu, tr("Slot 6"), &stateHandler, &ViewStateHandler::loadViewState6, Qt::Key_6);
   addActionToMenu(
-      loadStateMenu, "Slot 7", &stateHandler, &ViewStateHandler::loadViewState7, Qt::Key_7);
+      loadStateMenu, tr("Slot 7"), &stateHandler, &ViewStateHandler::loadViewState7, Qt::Key_7);
   addActionToMenu(
-      loadStateMenu, "Slot 8", &stateHandler, &ViewStateHandler::loadViewState8, Qt::Key_8);
+      loadStateMenu, tr("Slot 8"), &stateHandler, &ViewStateHandler::loadViewState8, Qt::Key_8);
   viewMenu->addSeparator();
 
-  auto dockPanelsMenu = viewMenu->addMenu("Dock Panels");
+  auto dockPanelsMenu = viewMenu->addMenu(tr("Dock Panels"));
   auto addDockViewAction =
       [dockPanelsMenu](QDockWidget *dockWidget, QString text, const QKeySequence &shortcut = {})
   {
@@ -375,45 +375,45 @@ void MainWindow::createMenusAndActions()
   viewMenu->addSeparator();
   addDockViewAction(ui.playbackControllerDock, "Show Playback &Controls", Qt::CTRL | Qt::Key_D);
 
-  auto splitViewMenu = viewMenu->addMenu("Split View");
+  auto splitViewMenu = viewMenu->addMenu(tr("Split View"));
   ui.displaySplitView->addMenuActions(splitViewMenu);
 
-  auto zoomMenu = viewMenu->addMenu("Zoom");
+  auto zoomMenu = viewMenu->addMenu(tr("Zoom"));
   addActionToMenu(
-      zoomMenu, "Zoom to 1:1", this, &MainWindow::onMenuResetView, Qt::CTRL | Qt::Key_0);
+      zoomMenu, tr("Zoom to 1:1"), this, &MainWindow::onMenuResetView, Qt::CTRL | Qt::Key_0);
   addActionToMenu(
-      zoomMenu, "Zoom to Fit", this, &MainWindow::onMenuZoomToFit, Qt::CTRL | Qt::Key_9);
-  addActionToMenu(zoomMenu, "Zoom in", this, &MainWindow::onMenuZoomIn, Qt::CTRL | Qt::Key_Plus);
-  addActionToMenu(zoomMenu, "Zoom out", this, &MainWindow::onMenuZoomOut, Qt::CTRL | Qt::Key_Minus);
+      zoomMenu, tr("Zoom to Fit"), this, &MainWindow::onMenuZoomToFit, Qt::CTRL | Qt::Key_9);
+  addActionToMenu(zoomMenu, tr("Zoom in"), this, &MainWindow::onMenuZoomIn, Qt::CTRL | Qt::Key_Plus);
+  addActionToMenu(zoomMenu, tr("Zoom out"), this, &MainWindow::onMenuZoomOut, Qt::CTRL | Qt::Key_Minus);
   zoomMenu->addSeparator();
-  addActionToMenu(zoomMenu, "Zoom to 50%", this, &MainWindow::onMenuZoomTo50);
-  addActionToMenu(zoomMenu, "Zoom to 100%", this, &MainWindow::onMenuZoomTo100);
-  addActionToMenu(zoomMenu, "Zoom to 200%", this, &MainWindow::onMenuZoomTo200);
-  addActionToMenu(zoomMenu, "Zoom to ...", this, &MainWindow::onMenuZoomToCustom);
+  addActionToMenu(zoomMenu, tr("Zoom to 50%"), this, &MainWindow::onMenuZoomTo50);
+  addActionToMenu(zoomMenu, tr("Zoom to 100%"), this, &MainWindow::onMenuZoomTo100);
+  addActionToMenu(zoomMenu, tr("Zoom to 200%"), this, &MainWindow::onMenuZoomTo200);
+  addActionToMenu(zoomMenu, tr("Zoom to ..."), this, &MainWindow::onMenuZoomToCustom);
 
   auto playbackMenu = menuBar()->addMenu(tr("&Playback"));
   addActionToMenu(playbackMenu,
-                  "Play/Pause",
+                  tr("Play/Pause"),
                   ui.playbackController,
                   &PlaybackController::on_playPauseButton_clicked,
                   Qt::Key_Space);
   addActionToMenu(playbackMenu,
-                  "Next Playlist Item",
+                  tr("Next Playlist Item"),
                   ui.playlistTreeWidget,
                   &PlaylistTreeWidget::onSelectNextItem,
                   Qt::Key_Down);
   addActionToMenu(playbackMenu,
-                  "Previous Playlist Item",
+                  tr("Previous Playlist Item"),
                   ui.playlistTreeWidget,
                   &PlaylistTreeWidget::selectPreviousItem,
                   Qt::Key_Up);
   addActionToMenu(playbackMenu,
-                  "Next Frame",
+                  tr("Next Frame"),
                   ui.playbackController,
                   &PlaybackController::nextFrame,
                   Qt::Key_Right);
   addActionToMenu(playbackMenu,
-                  "Previous Frame",
+                  tr("Previous Frame"),
                   ui.playbackController,
                   &PlaybackController::previousFrame,
                   Qt::Key_Left);
@@ -426,50 +426,50 @@ void MainWindow::createMenusAndActions()
   };
 
   auto helpMenu = menuBar()->addMenu(tr("&Help"));
-  addActionToMenu(helpMenu, "About YUView", this, &MainWindow::showAbout);
-  addActionToMenu(helpMenu, "Help", this, &MainWindow::showHelp);
+  addActionToMenu(helpMenu, tr("About YUView"), this, &MainWindow::showAbout);
+  addActionToMenu(helpMenu, tr("Help"), this, &MainWindow::showHelp);
   helpMenu->addSeparator();
   addLambdaActionToMenu(helpMenu,
-                        "Open Project Website...",
+                        tr("Open Project Website..."),
                         []()
                         { QDesktopServices::openUrl(QUrl("https://github.com/IENT/YUView")); });
   addLambdaActionToMenu(
-      helpMenu, "Check for new version", [this]() { this->updater->startCheckForNewVersion(); });
+      helpMenu, tr("Check for new version"), [this]() { this->updater->startCheckForNewVersion(); });
 
-  auto downloadsMenu = helpMenu->addMenu("Downloads");
+  auto downloadsMenu = helpMenu->addMenu(tr("Downloads"));
   addLambdaActionToMenu(downloadsMenu,
-                        "libde265 HEVC decoder",
+                        tr("libde265 HEVC decoder"),
                         []() {
                           QDesktopServices::openUrl(
                               QUrl("https://github.com/ChristianFeldmann/libde265/releases"));
                         });
   addLambdaActionToMenu(
       downloadsMenu,
-      "HM reference HEVC decoder",
+      tr("HM reference HEVC decoder"),
       []()
       { QDesktopServices::openUrl(QUrl("https://github.com/ChristianFeldmann/libHM/releases")); });
   addLambdaActionToMenu(
       downloadsMenu,
-      "VTM VVC decoder",
+      tr("VTM VVC decoder"),
       []()
       { QDesktopServices::openUrl(QUrl("https://github.com/ChristianFeldmann/VTM/releases")); });
   addLambdaActionToMenu(
       downloadsMenu,
-      "dav1d AV1 decoder",
+      tr("dav1d AV1 decoder"),
       []()
       { QDesktopServices::openUrl(QUrl("https://github.com/ChristianFeldmann/dav1d/releases")); });
   addLambdaActionToMenu(downloadsMenu,
-                        "FFmpeg libraries",
+                        tr("FFmpeg libraries"),
                         []() { QDesktopServices::openUrl(QUrl("https://ffmpeg.org/")); });
   addLambdaActionToMenu(
       downloadsMenu,
-      "VVDec libraries",
+      tr("VVDec libraries"),
       []()
       { QDesktopServices::openUrl(QUrl("https://github.com/ChristianFeldmann/vvdec/releases")); });
   helpMenu->addSeparator();
-  addLambdaActionToMenu(downloadsMenu, "Performance Tests", [this]() { this->performanceTest(); });
-  addActionToMenu(helpMenu, "Reset Window Layout", this, &MainWindow::resetWindowLayout);
-  addActionToMenu(helpMenu, "Clear Settings", this, &MainWindow::closeAndClearSettings);
+  addLambdaActionToMenu(downloadsMenu, tr("Performance Tests"), [this]() { this->performanceTest(); });
+  addActionToMenu(helpMenu, tr("Reset Window Layout"), this, &MainWindow::resetWindowLayout);
+  addActionToMenu(helpMenu, tr("Clear Settings"), this, &MainWindow::closeAndClearSettings);
 
   this->updateRecentFileActions();
 }
@@ -511,7 +511,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
   {
     QMessageBox::StandardButton resBtn =
         QMessageBox::question(this,
-                              "Quit YUView",
+                              tr("Quit YUView"),
                               tr("You have not saved the current playlist, are you sure?\n"),
                               QMessageBox::Cancel | QMessageBox::Close | QMessageBox::Save,
                               QMessageBox::Close);
@@ -565,7 +565,7 @@ void MainWindow::currentSelectedItemsChanged(playlistItem *item1, playlistItem *
   if (item1 == nullptr)
   {
     // Nothing is selected
-    setWindowTitle("YUView");
+    setWindowTitle(tr("YUView"));
   }
   else
   {
@@ -746,8 +746,8 @@ void MainWindow::showAboutHelp(bool showAbout)
   if (!file.open(QIODevice::ReadOnly))
   {
     QMessageBox::critical(this,
-                          "Error opening about or help",
-                          "The html file from the resource could not be loaded.");
+                          tr("Error opening about or help"),
+                          tr("The html file from the resource could not be loaded."));
     return;
   }
 
@@ -774,9 +774,11 @@ void MainWindow::showAboutHelp(bool showAbout)
   about->setReadOnly(true);
   about->setOpenExternalLinks(true);
   about->setHtml(htmlString);
-  about->setMinimumHeight(800);
-  about->setMinimumWidth(showAbout ? 900 : 1200); // Width is fixed. Is this OK for high DPI?
-  about->setMaximumWidth(showAbout ? 900 : 1200);
+  // Let the user resize the window and use a reasonable default size instead of a fixed one
+  about->setWindowTitle(showAbout ? tr("About YUView") : tr("Help"));
+  about->setAttribute(Qt::WA_DeleteOnClose);
+  about->setMinimumSize(400, 300);
+  about->resize(showAbout ? 760 : 900, 600);
   about->setWindowModality(Qt::ApplicationModal);
   about->show();
 }
@@ -836,10 +838,8 @@ void MainWindow::saveScreenshot()
 {
   // Ask the use if he wants to save the current view as it is or the complete frame of the item.
   QMessageBox msgBox;
-  msgBox.setWindowTitle("Select screenshot mode");
-  msgBox.setText("<b>Current View: </b>Save a screenshot of the central view as you can see it "
-                 "right now.<br><b>Item Frame: </b>Save the entire current frame of the selected "
-                 "item in it's original resolution.");
+  msgBox.setWindowTitle(tr("Select screenshot mode"));
+  msgBox.setText(tr("<b>Current View: </b>Save a screenshot of the central view as you can see it right now.<br><b>Item Frame: </b>Save the entire current frame of the selected item in it's original resolution."));
   msgBox.addButton(tr("Current View"), QMessageBox::AcceptRole);
   QPushButton *itemFrame   = msgBox.addButton(tr("Item Frame"), QMessageBox::AcceptRole);
   QPushButton *abortButton = msgBox.addButton(QMessageBox::Abort);
@@ -992,7 +992,7 @@ void MainWindow::resetWindowLayout()
 void MainWindow::closeAndClearSettings()
 {
   QMessageBox::StandardButton resBtn = QMessageBox::question(
-      this, "Clear Settings", "Do you want to quit YUView and clear all settings?");
+      this, tr("Clear Settings"), tr("Do you want to quit YUView and clear all settings?"));
   if (resBtn == QMessageBox::No)
     return;
 
@@ -1024,7 +1024,7 @@ void MainWindow::performanceTest()
       info.append(QString("getOptimalThreadCount %1\n").arg(functions::getOptimalThreadCount()));
       info.append(QString("systemMemorySizeInMB %1\n").arg(functions::systemMemorySizeInMB()));
 
-      QMessageBox::information(this, "Internal Info", info);
+      QMessageBox::information(this, tr("Internal Info"), info);
     }
   }
 }

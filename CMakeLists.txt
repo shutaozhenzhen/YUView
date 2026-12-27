@@ -13,6 +13,11 @@ option(YUVIEW_BUILD_TESTS "Build YUView unit tests" OFF)
 execute_process(COMMAND git describe --tags WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
   OUTPUT_VARIABLE YUVIEW_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 if(NOT YUVIEW_VERSION)
+  # Fall back to the commit hash if there is no tag reachable (e.g. fork without tags)
+  execute_process(COMMAND git describe --tags --always WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    OUTPUT_VARIABLE YUVIEW_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+endif()
+if(NOT YUVIEW_VERSION)
   set(YUVIEW_VERSION 0)
 endif()
 message(STATUS "YUView version: ${YUVIEW_VERSION}")

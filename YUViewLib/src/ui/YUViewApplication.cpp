@@ -32,6 +32,7 @@
 
 #include "YUViewApplication.h"
 
+#include <common/TranslationHelper.h>
 #include <common/Typedef.h>
 #include <handler/SingleInstanceHandler.h>
 #include <ui/Mainwindow.h>
@@ -49,6 +50,9 @@
 
 YUViewApplication::YUViewApplication(int argc, char *argv[]) : QApplication(argc, argv)
 {
+  // Install translations before any UI is created
+  translations::installTranslators(*this);
+
   QString versionString = QString::fromUtf8(YUVIEW_VERSION);
   setApplicationName("YUView");
   setApplicationVersion(versionString);

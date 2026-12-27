@@ -145,8 +145,8 @@ PlaylistTreeWidget::PlaylistTreeWidget(QWidget *parent) : QTreeWidget(parent)
   setContextMenuPolicy(Qt::DefaultContextMenu);
 
   setColumnCount(2);
-  headerItem()->setText(0, "Item");
-  headerItem()->setText(1, "Buffer");
+  headerItem()->setText(0, tr("Item"));
+  headerItem()->setText(1, tr("Buffer"));
 
   header()->setSectionResizeMode(1, QHeaderView::Fixed);
   header()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -446,18 +446,18 @@ void PlaylistTreeWidget::contextMenuEvent(QContextMenuEvent *event)
   QMenu menu(this);
 
   // first add generic items to context menu
-  menu.addAction("Open File...", this, &PlaylistTreeWidget::openFileDialog);
-  menu.addAction("Add Text Frame", this, &PlaylistTreeWidget::addTextItem);
-  menu.addAction("Add Difference Sequence", this, &PlaylistTreeWidget::addDifferenceItem);
-  menu.addAction("Add Resampler", this, &PlaylistTreeWidget::addResampleItem);
-  menu.addAction("Add Overlay", this, &PlaylistTreeWidget::addOverlayItem);
+  menu.addAction(tr("Open File..."), this, &PlaylistTreeWidget::openFileDialog);
+  menu.addAction(tr("Add Text Frame"), this, &PlaylistTreeWidget::addTextItem);
+  menu.addAction(tr("Add Difference Sequence"), this, &PlaylistTreeWidget::addDifferenceItem);
+  menu.addAction(tr("Add Resampler"), this, &PlaylistTreeWidget::addResampleItem);
+  menu.addAction(tr("Add Overlay"), this, &PlaylistTreeWidget::addOverlayItem);
 
   auto item = itemAt(event->pos());
   if (item)
   {
     menu.addSeparator();
-    menu.addAction("Delete Item", this, &PlaylistTreeWidget::deletePlaylistItems);
-    menu.addAction("Duplicate Item", this, &PlaylistTreeWidget::duplicateSelectedItems);
+    menu.addAction(tr("Delete Item"), this, &PlaylistTreeWidget::deletePlaylistItems);
+    menu.addAction(tr("Duplicate Item"), this, &PlaylistTreeWidget::duplicateSelectedItems);
   }
 
   menu.exec(event->globalPos());
@@ -870,9 +870,8 @@ bool PlaylistTreeWidget::loadPlaylistFile(const QString &filePath)
   {
     // Clear playlist first? Ask the user
     QMessageBox msgBox(this);
-    msgBox.setWindowTitle("Load playlist...");
-    msgBox.setText("The current playlist is not empty. Do you want to clear the playlist first or "
-                   "append the playlist items to the current playlist?");
+    msgBox.setWindowTitle(tr("Load playlist..."));
+    msgBox.setText(tr("The current playlist is not empty. Do you want to clear the playlist first or append the playlist items to the current playlist?"));
     QPushButton *clearPlaylist = msgBox.addButton(tr("Clear Playlist"), QMessageBox::ActionRole);
     msgBox.addButton(tr("Append"), QMessageBox::ActionRole);
     QPushButton *abortButton = msgBox.addButton(QMessageBox::Abort);
@@ -913,7 +912,7 @@ bool PlaylistTreeWidget::loadPlaylistFromByteArray(QByteArray data, QString file
   {
     QMessageBox::critical(
       this,
-      "Error loading playlist.",
+      tr("Error loading playlist."),
       result.errorMessage +
         QString(" in line/column %1/%2").arg(result.errorLine).arg(result.errorColumn));
     return false;
@@ -926,7 +925,7 @@ bool PlaylistTreeWidget::loadPlaylistFromByteArray(QByteArray data, QString file
   if (!success)
   {
     QMessageBox::critical(this,
-                          "Error loading playlist.",
+                          tr("Error loading playlist."),
                           errorMessage +
                             QString(" in line/column %1/%2").arg(errorLine).arg(errorColumn));
     return false;
@@ -942,15 +941,14 @@ bool PlaylistTreeWidget::loadPlaylistFromByteArray(QByteArray data, QString file
     // This is a playlist file in the old format. This is not supported anymore.
     QMessageBox::critical(
       this,
-      "Error loading playlist.",
-      "The given playlist file seems to be in the old XML format. The playlist format was "
-      "changed a while back and the old format is no longer supported.");
+      tr("Error loading playlist."),
+      tr("The given playlist file seems to be in the old XML format. The playlist format was changed a while back and the old format is no longer supported."));
     return false;
   }
   if (root.tagName() != "playlistItems" || root.attribute("version") != "2.0")
   {
     QMessageBox::critical(
-      this, "Error loading playlist.", "The playlist file format could not be recognized.");
+      this, tr("Error loading playlist."), tr("The playlist file format could not be recognized."));
     return false;
   }
 
@@ -1002,18 +1000,14 @@ void PlaylistTreeWidget::checkAndUpdateItems()
   {
     auto ret =
       QMessageBox::question(parentWidget(),
-                            "Item changed",
-                            "The source of one or more currently loaded items has changed. "
-                            "Do you want to reload the item(s)?");
+                            tr("Item changed"),
+                            tr("The source of one or more currently loaded items has changed. Do you want to reload the item(s)?"));
     if (ret != QMessageBox::Yes)
     {
       ret = QMessageBox::question(
         parentWidget(),
-        "Item changed",
-        "It is really recommended to reload the changed items. YUView does not always buffer all "
-        "data from the items. We can not guarantee that the data you are shown is correct "
-        "anymore. For the shown values, there is no indication if they are old or new. Parsing "
-        "of statistics files may fail. So again:  Do you want to reload the item(s)?");
+        tr("Item changed"),
+        tr("It is really recommended to reload the changed items. YUView does not always buffer all data from the items. We can not guarantee that the data you are shown is correct anymore. For the shown values, there is no indication if they are old or new. Parsing of statistics files may fail. So again:  Do you want to reload the item(s)?"));
       if (ret != QMessageBox::Yes)
         return; // Really no
     }

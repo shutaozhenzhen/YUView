@@ -6,6 +6,7 @@ add_library(YUViewLib STATIC
   ${YUVIEW_LIB_FORMS}
   images/images.qrc
   docs/docs.qrc
+  ../translations/translations.qrc
 )
 set_target_properties(YUViewLib PROPERTIES
   AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/ui")

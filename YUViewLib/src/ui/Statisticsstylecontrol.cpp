@@ -86,7 +86,7 @@ void StatisticsStyleControl::setStatsItem(stats::StatisticsType *item)
 {
   DEBUG_STAT_STYLE("StatisticsStyleControl::setStatsItem %s", item->typeName.toStdString().c_str());
   this->currentItem = item;
-  this->setWindowTitle("Edit statistics rendering: " + this->currentItem->typeName);
+  this->setWindowTitle(tr("Edit statistics rendering: ") + this->currentItem->typeName);
 
   if (this->currentItem->hasValueData)
   {
@@ -358,7 +358,7 @@ void StatisticsStyleControl::on_pushButtonSaveMap_clicked()
 
   bool ok{};
   auto name = QInputDialog::getText(this,
-                                    "Save custom map",
+                                    tr("Save custom map"),
                                     "Please enter a name for the custom map.",
                                     QLineEdit::Normal,
                                     "",
@@ -369,8 +369,8 @@ void StatisticsStyleControl::on_pushButtonSaveMap_clicked()
     {
       auto choice = QMessageBox::question(
           this,
-          "Save custom map",
-          "A custom map with the given name already exists. Do you want to overwrite it?",
+          tr("Save custom map"),
+          tr("A custom map with the given name already exists. Do you want to overwrite it?"),
           QMessageBox::Yes | QMessageBox::No,
           QMessageBox::Yes);
       if (choice != QMessageBox::Yes)

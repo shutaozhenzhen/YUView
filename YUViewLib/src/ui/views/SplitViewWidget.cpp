@@ -1194,7 +1194,7 @@ void splitViewWidget::gridSetCustom(bool)
 {
   bool ok;
   int  newValue = QInputDialog::getInt(
-    this, "Custom grid", "Please select a grid size value in pixels", 64, 1, 2147483647, 1, &ok);
+    this, tr("Custom grid"), "Please select a grid size value in pixels", 64, 1, 2147483647, 1, &ok);
   if (ok)
   {
     this->regularGridSize = newValue;
@@ -1699,12 +1699,11 @@ void splitViewWidget::createMenuActions()
                   Checkable(true),
                   Checked(this->viewSplitMode == COMPARISON),
                   &splitViewWidget::splitViewComparison);
-  this->actionSplitView[0].setToolTip("Show only one single Item.");
+  this->actionSplitView[0].setToolTip(tr("Show only one single Item."));
   this->actionSplitView[1].setToolTip(
-    "Show two items side-by-side so that the same part of each item is visible.");
+    tr("Show two items side-by-side so that the same part of each item is visible."));
   this->actionSplitView[2].setToolTip(
-    "Show two items at the same position with a split line that can be "
-    "moved to reveal either item.");
+    tr("Show two items at the same position with a split line that can be moved to reveal either item."));
 
   this->actionGridGroup.reset(new QActionGroup(this));
   configureAction(this->actionGrid[0],
@@ -1758,8 +1757,7 @@ void splitViewWidget::createMenuActions()
                   Checkable(true),
                   Checkable(this->drawZoomBox),
                   &splitViewWidget::toggleZoomBox);
-  actionZoomBox.setToolTip("Activate the Zoom Box which renders a zoomed portion of the screen and "
-                           "shows pixel information.");
+  actionZoomBox.setToolTip(tr("Activate the Zoom Box which renders a zoomed portion of the screen and shows pixel information."));
 
   if (this->isMasterView)
   {
@@ -1786,13 +1784,11 @@ void splitViewWidget::createMenuActions()
                     &splitViewWidget::toggleSeparateWindowPlaybackBoth,
                     {},
                     false);
-    this->actionSeparateView.setToolTip("Show a second window with another view to the same item. "
-                                        "Especially helpful for multi screen setups.");
+    this->actionSeparateView.setToolTip(tr("Show a second window with another view to the same item. Especially helpful for multi screen setups."));
     this->actionSeparateViewLink.setToolTip(
-      "Link the second view so that any change in one view is also applied in the other view.");
+      tr("Link the second view so that any change in one view is also applied in the other view."));
     this->actionSeparateViewPlaybackBoth.setToolTip(
-      "For performance reasons playback only runs in one (the second) view. Activate this to run "
-      "playback in both views siultaneously.");
+      tr("For performance reasons playback only runs in one (the second) view. Activate this to run playback in both views siultaneously."));
   }
 
   configureAction(this->actionFullScreen,
@@ -1957,7 +1953,7 @@ void splitViewWidget::testDrawingSpeed()
   if (selection[0] == nullptr)
   {
     QMessageBox::information(
-      this, "Test error", "Please select an item from the playlist to perform the test on.");
+      this, tr("Test error"), tr("Please select an item from the playlist to perform the test on."));
     return;
   }
 
@@ -1979,18 +1975,18 @@ void splitViewWidget::testDrawingSpeed()
 
 void splitViewWidget::addMenuActions(QMenu *menu)
 {
-  auto splitViewMenu = menu->addMenu("Split View");
+  auto splitViewMenu = menu->addMenu(tr("Split View"));
   for (int i = 0; i < 3; i++)
     splitViewMenu->addAction(&actionSplitView[i]);
   splitViewMenu->setToolTipsVisible(true);
 
-  auto drawGridMenu = menu->addMenu("Draw Grid");
+  auto drawGridMenu = menu->addMenu(tr("Draw Grid"));
   for (auto &action : this->actionGrid)
     drawGridMenu->addAction(&action);
 
   menu->addAction(&actionZoomBox);
 
-  auto separateViewMenu = menu->addMenu("Separate View");
+  auto separateViewMenu = menu->addMenu(tr("Separate View"));
   separateViewMenu->addAction(!isMasterView ? &this->getOtherWidget()->actionSeparateView
                                             : &actionSeparateView);
   separateViewMenu->addAction(!isMasterView ? &this->getOtherWidget()->actionSeparateViewLink
@@ -2042,8 +2038,8 @@ void splitViewWidget::testFinished(bool canceled)
   double  rate = 1000.0 * 1000 / msec;
   QMessageBox::information(
     this,
-    "Test results",
-    QString("We drew 1000 frames in %1 msec. The draw rate is %2 frames per second.")
+    tr("Test results"),
+    QString(tr("We drew 1000 frames in %1 msec. The draw rate is %2 frames per second."))
       .arg(msec)
       .arg(rate));
 }

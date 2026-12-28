@@ -33,6 +33,7 @@
 #include "SettingsDialog.h"
 
 #include <common/Functions.h>
+#include <common/TranslationHelper.h>
 #include <common/Typedef.h>
 #include <decoder/decoderDav1d.h>
 #include <decoder/decoderHM.h>
@@ -42,7 +43,10 @@
 #include <ffmpeg/FFmpegVersionHandler.h>
 
 #include <QColorDialog>
+#include <QComboBox>
 #include <QFileDialog>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QSettings>
 #include <QTextStream>
@@ -54,8 +58,8 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
   ui.setupUi(this);
 
   // Set the minimum and maximum values for memory
-  ui.labelMaxMb->setText(QString("%1 MB").arg(functions::systemMemorySizeInMB()));
-  ui.labelMinMB->setText(QString("%1 MB").arg(functions::systemMemorySizeInMB() / 100));
+  ui.labelMaxMb->setText(QString(tr("%1 MB")).arg(functions::systemMemorySizeInMB()));
+  ui.labelMinMB->setText(QString(tr("%1 MB")).arg(functions::systemMemorySizeInMB() / 100));
 
   // --- Load the current settings from the QSettings ---
   QSettings settings;
@@ -114,6 +118,24 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
   ui.checkBoxShowFilePathSplitMode->setChecked(
       settings.value("ShowFilePathInSplitMode", true).toBool());
   ui.checkBoxPixelValuesHex->setChecked(settings.value("ShowPixelValuesHex", false).toBool());
+
+  // Language selection (see common/TranslationHelper.h). The translator is loaded at startup so
+  // a change takes effect after restarting YUView.
+  auto *languageLayout = new QHBoxLayout();
+  auto *languageLabel  = new QLabel(tr("Language"), this);
+  languageComboBox     = new QComboBox(this);
+  languageComboBox->addItem(tr("System default"), QStringLiteral("system"));
+  for (const auto &languageCode : translations::availableLanguages())
+    languageComboBox->addItem(translations::languageDisplayName(languageCode), languageCode);
+  const auto configuredLanguage = translations::configuredLanguage();
+  int        languageIndex = languageComboBox->findData(configuredLanguage);
+  if (languageIndex < 0)
+    languageIndex = 0;
+  languageComboBox->setCurrentIndex(languageIndex);
+  languageLayout->addWidget(languageLabel);
+  languageLayout->addWidget(languageComboBox);
+  languageLayout->addStretch();
+  ui.verticalLayout_5->insertLayout(0, languageLayout);
 
   // "Caching" tab
   settings.beginGroup("VideoCache");
@@ -256,11 +278,11 @@ QStringList SettingsDialog::getLibraryPath(QString currentFile, QString caption,
   fileDialog.setDirectory(curDir);
   fileDialog.setFileMode(multipleFiles ? QFileDialog::ExistingFiles : QFileDialog::ExistingFile);
   if (is_Q_OS_LINUX)
-    fileDialog.setNameFilter("Library files (*.so.* *.so)");
+    fileDialog.setNameFilter(tr("Library files (*.so.* *.so)"));
   if (is_Q_OS_MACOS)
-    fileDialog.setNameFilter("Library files (*.dylib)");
+    fileDialog.setNameFilter(tr("Library files (*.dylib)"));
   if (is_Q_OS_WIN)
-    fileDialog.setNameFilter("Library files (*.dll)");
+    fileDialog.setNameFilter(tr("Library files (*.dll)"));
 
   if (fileDialog.exec())
     return fileDialog.selectedFiles();
@@ -278,8 +300,8 @@ void SettingsDialog::on_pushButtonLibde265SelectFile_clicked()
   if (!decoder::decoderLibde265::checkLibraryFile(newFiles[0], error))
     QMessageBox::critical(
         this,
-        "Error testing the library",
-        "The selected file does not appear to be a usable libde265 library. Error: " + error);
+        tr("Error testing the library"),
+        tr("The selected file does not appear to be a usable libde265 library. Error: ") + error);
   else
     ui.lineEditLibde265File->setText(newFiles[0]);
 }
@@ -294,8 +316,8 @@ void SettingsDialog::on_pushButtonlibHMSelectFile_clicked()
   if (!decoder::decoderHM::checkLibraryFile(newFiles[0], error))
     QMessageBox::critical(
         this,
-        "Error testing the library",
-        "The selected file does not appear to be a usable libHMDecoder library. Error: " + error);
+        tr("Error testing the library"),
+        tr("The selected file does not appear to be a usable libHMDecoder library. Error: ") + error);
   else
     ui.lineEditLibHMFile->setText(newFiles[0]);
 }
@@ -310,8 +332,8 @@ void SettingsDialog::on_pushButtonLibDav1dSelectFile_clicked()
   if (!decoder::decoderDav1d::checkLibraryFile(newFiles[0], error))
     QMessageBox::critical(
         this,
-        "Error testing the library",
-        "The selected file does not appear to be a usable libDav1d library. Error: " + error);
+        tr("Error testing the library"),
+        tr("The selected file does not appear to be a usable libDav1d library. Error: ") + error);
   else
     ui.lineEditLibDav1d->setText(newFiles[0]);
 }
@@ -326,8 +348,8 @@ void SettingsDialog::on_pushButtonLibVTMSelectFile_clicked()
   if (!decoder::decoderVTM::checkLibraryFile(newFiles[0], error))
     QMessageBox::critical(
         this,
-        "Error testing the library",
-        "The selected file does not appear to be a usable libVTMDecoder library. Error: " + error);
+        tr("Error testing the library"),
+        tr("The selected file does not appear to be a usable libVTMDecoder library. Error: ") + error);
   else
     ui.lineEditLibVTMFile->setText(newFiles[0]);
 }
@@ -342,8 +364,8 @@ void SettingsDialog::on_pushButtonLibVVDecSelectFile_clicked()
   if (!decoder::decoderVVDec::checkLibraryFile(newFiles[0], error))
     QMessageBox::critical(
         this,
-        "Error testing the library",
-        "The selected file does not appear to be a usable libVVDec decoder library. Error: " +
+        tr("Error testing the library"),
+        tr("The selected file does not appear to be a usable libVVDec decoder library. Error: ") +
             error);
   else
     ui.lineEditLibVVDecFile->setText(newFiles[0]);
@@ -380,8 +402,8 @@ void SettingsDialog::on_pushButtonFFMpegSelectFile_clicked()
   {
     QMessageBox::critical(
         this,
-        "Error in file selection",
-        "Please select the four FFmpeg files AVCodec, AVFormat, AVUtil and SWresample.");
+        tr("Error in file selection"),
+        tr("Please select the four FFmpeg files AVCodec, AVFormat, AVUtil and SWresample."));
     return;
   }
 
@@ -392,13 +414,12 @@ void SettingsDialog::on_pushButtonFFMpegSelectFile_clicked()
   {
     QMessageBox::StandardButton b = QMessageBox::question(
         this,
-        "Error opening the library",
-        "The selected file does not appear to be a usable ffmpeg avFormat library. \nWe have "
-        "collected a more detailed log. Do you want to save it to disk?");
+        tr("Error opening the library"),
+        tr("The selected file does not appear to be a usable ffmpeg avFormat library. \nWe have collected a more detailed log. Do you want to save it to disk?"));
     if (b == QMessageBox::Yes)
     {
       const auto filePath =
-          QFileDialog::getSaveFileName(this, "Select a destination for the log file.");
+          QFileDialog::getSaveFileName(this, tr("Select a destination for the log file."));
       QFile logFile(filePath);
       if (logFile.open(QIODevice::WriteOnly))
       {
@@ -408,7 +429,7 @@ void SettingsDialog::on_pushButtonFFMpegSelectFile_clicked()
       }
       else
         QMessageBox::information(
-            this, "Error opening file", "There was an error opening the log file " + filePath);
+            this, tr("Error opening file"), tr("There was an error opening the log file ") + filePath);
     }
   }
   else
@@ -456,6 +477,15 @@ void SettingsDialog::on_pushButtonSave_clicked()
   settings.setValue("ShowFilePathInSplitMode", ui.checkBoxShowFilePathSplitMode->isChecked());
   settings.setValue("ShowPixelValuesHex", ui.checkBoxPixelValuesHex->isChecked());
 
+  const auto newLanguage = languageComboBox->currentData().toString();
+  const auto oldLanguage = translations::configuredLanguage();
+  settings.setValue("General/language", newLanguage == "system" ? QString() : newLanguage);
+  if (newLanguage != (oldLanguage.isEmpty() ? QStringLiteral("system") : oldLanguage))
+    QMessageBox::information(
+        this,
+        tr("Language"),
+        tr("The selected language will be used after restarting YUView."));
+
   // "Caching" tab
   settings.beginGroup("VideoCache");
   settings.setValue("Enabled", ui.groupBoxCaching->isChecked());
@@ -493,5 +523,5 @@ void SettingsDialog::on_pushButtonSave_clicked()
 void SettingsDialog::on_sliderThreshold_valueChanged(int value)
 {
   ui.labelThreshold->setText(
-      QString("Threshold (%1 MB)").arg(functions::systemMemorySizeInMB() * (value + 1) / 100));
+      QString(tr("Threshold (%1 MB)")).arg(functions::systemMemorySizeInMB() * (value + 1) / 100));
 }

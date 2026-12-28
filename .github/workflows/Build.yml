@@ -1,11 +1,11 @@
 name: CI build
 
+# The fork does not run the upstream release/packaging CI on every push (it needs the upstream
+# Azure test data secrets and hosted macOS runners). Only manual or release runs.
 on:
-  push:
-  pull_request:
-    types: [opened, reopened]
   release:
     types: [created]
+  workflow_dispatch:
 
 jobs:
   build-native:

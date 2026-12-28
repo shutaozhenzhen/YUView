@@ -2633,7 +2633,7 @@ QLayout *videoHandlerYUV::createVideoHandlerControls(bool isSizeAndFormatFixed)
     videoHandlerYUV::formatPresetList.push_back(this->srcPixelFormat);
     ui.yuvFormatComboBox->addItem(QString::fromStdString(this->srcPixelFormat.getName()));
   }
-  ui.yuvFormatComboBox->addItem("Custom...");
+  ui.yuvFormatComboBox->addItem(tr("Custom..."));
   ui.yuvFormatComboBox->setEnabled(!isSizeAndFormatFixed);
 
   if (const auto presetIndex =

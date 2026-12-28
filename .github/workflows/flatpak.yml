@@ -3,17 +3,12 @@
 name: CI flatpak
 
 # Controls when the action will run. 
+# Same as upstream, but only on release or manually (not on every push to develop)
 on:
-  # Trigger the workflow if we merged into develop or if we create a release
-  # Since the workflow takes significantly longer (because of the ffmpeg build) we want to execute 
-  # this as little as possible.
-  push:
-    branches: [ develop ]
   release:
     branches: [ develop ]
     types:
       - created
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
 jobs:

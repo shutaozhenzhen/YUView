@@ -1328,8 +1328,8 @@ void VideoCache::testConversionSpeed()
   if (selection[0] == nullptr)
   {
     QMessageBox::information(parentWidget,
-                             "Test error",
-                             "Please select an item from the playlist to perform the test on.");
+                             tr("Test error"),
+                             tr("Please select an item from the playlist to perform the test on."));
     return;
   }
   testItem = selection.at(0);
@@ -1403,8 +1403,8 @@ void VideoCache::testFinished()
   double  rate = 1000.0 * 1000 / msec;
   QMessageBox::information(
     parentWidget,
-    "Test results",
-    QString("We cached 1000 frames in %1 msec. The conversion rate is %2 frames per second.")
+    tr("Test results"),
+    QString(tr("We cached 1000 frames in %1 msec. The conversion rate is %2 frames per second."))
       .arg(msec)
       .arg(rate));
 }

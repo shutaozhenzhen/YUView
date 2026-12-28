@@ -772,7 +772,7 @@ void MoveAndZoomableView::zoomToCustom(bool)
 {
   bool ok;
   int  newValue = QInputDialog::getInt(this,
-                                      "Zoom to custom value",
+                                      tr("Zoom to custom value"),
                                       "Please select a zoom factor in percent",
                                       100,
                                       1,

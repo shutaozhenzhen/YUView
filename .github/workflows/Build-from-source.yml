@@ -1,0 +1,259 @@
+name: CI build (from source only)
+
+# Builds everything from source on top of the upstream v2.16 baseline (CMake + Qt 6.12):
+#   job `qt`    - compiles Qt 6.12.0 (qtbase) from the official source tarball and keeps it as an
+#                 artifact (so a failing YUView build does not throw the Qt build away)
+#   job `build` - configures/builds YUView with CMake (Ninja), runs the unit tests and (Windows)
+#                 bundles the Qt runtime with the windeployqt from our own Qt build
+# Nothing prebuilt (Qt/OpenSSL/libde265 binaries from the YUViewQt releases) is downloaded.
+# The decoder tests need test bitstreams that are only available in upstream's Azure blob
+# storage, so they are excluded from the test run here.
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-from-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qt:
+    name: Qt 6.12.0 from source (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04                       # GCC 13 needed for C++20 <format>
+            qt_prefix: /home/runner/qt-6.12.0
+            cpu: getconf _NPROCESSORS_ONLN
+          - os: windows-2022
+            qt_prefix: D:\qt-6.12.0
+            cpu: ""
+    steps:
+      - uses: actions/cache@v4
+        id: cache-qt
+        with:
+          path: ${{ matrix.qt_prefix }}
+          key: qtbase-6.12.0-source-${{ matrix.os }}-v1
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux' && steps.cache-qt.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build python3 perl pkg-config \
+            libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-dev libx11-xcb-dev libxext-dev libxfixes-dev libxi-dev libxrender-dev \
+            libxcb1-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev \
+            libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render-util0-dev \
+            libxcb-shape0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xfixes0-dev \
+            libxcb-xkb-dev libxcb-xinerama0-dev libxcb-xinput-dev libxcb-cursor0 \
+            libfontconfig1-dev libfreetype6-dev libdbus-1-dev libatspi2.0-dev
+
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Download Qt source
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o "$RUNNER_TEMP/qtbase.tar.xz" \
+            https://download.qt.io/archive/qt/6.12/6.12.0/submodules/qtbase-everywhere-src-6.12.0.tar.xz
+          ls -l "$RUNNER_TEMP/qtbase.tar.xz"
+
+      - name: Extract Qt source (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tar xf qtbase.tar.xz
+          ls qtbase-everywhere-src-6.12.0 | head
+
+      # Windows' bsdtar is extremely slow for .xz, use 7-Zip in two steps
+      - name: Extract Qt source (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%
+          set SEVENZ=%ProgramFiles%\7-Zip\7z.exe
+          if not exist "%SEVENZ%" set SEVENZ=7z
+          "%SEVENZ%" x -y -bd qtbase.tar.xz
+          "%SEVENZ%" x -y -bd qtbase.tar
+          dir /b qtbase-everywhere-src-6.12.0 | findstr /n "^" | findstr /b "[1-5]:"
+
+      - name: Configure qtbase (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qtbase-everywhere-src-6.12.0"
+          ./configure -opensource -confirm-license -release \
+            -nomake examples -nomake tests \
+            -prefix "${{ matrix.qt_prefix }}"
+
+      - name: Configure qtbase (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%\qtbase-everywhere-src-6.12.0
+          configure.bat -opensource -confirm-license -release -nomake examples -nomake tests -prefix %QT_PREFIX%
+          echo CONFIGURE_DONE
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Build qtbase (Unix)
+        if: runner.os != 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/qtbase-everywhere-src-6.12.0"
+          cmake --build . --parallel $(${{ matrix.cpu }})
+          cmake --install .
+
+      - name: Build qtbase (Windows)
+        if: runner.os == 'Windows' && steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          cd /d %RUNNER_TEMP%\qtbase-everywhere-src-6.12.0
+          cmake --build . --parallel
+          cmake --install .
+          echo BUILD_INSTALL_DONE
+
+      - name: Show Qt install
+        shell: bash
+        run: ls "${{ matrix.qt_prefix }}/bin" | head -20
+
+
+  build:
+    name: YUView from source (${{ matrix.os }})
+    needs: qt
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            qt_prefix: /home/runner/qt-6.12.0
+            cpu: getconf _NPROCESSORS_ONLN
+          - os: windows-2022
+            qt_prefix: D:\qt-6.12.0
+            cpu: ""
+          # macOS leg is not enabled: this fork cannot acquire macOS hosted runners.
+          # Add an entry with `os: macos-26-intel` when runners become available.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # git describe --tags (version string)
+          submodules: false     # .gitmodules uses SSH URLs, rewritten to HTTPS below
+
+      # the fork has no tags: fetch the upstream tags so that `git describe --tags` (version
+      # string in CMakeLists.txt) yields something like v2.16-3-g<hash>
+      - name: Fetch upstream tags
+        shell: bash
+        run: git fetch --tags --no-recurse-submodules https://github.com/IENT/YUView.git 'refs/tags/*:refs/tags/*' || true
+
+      - name: Init submodules over HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
+      # Restore the Qt built by the `qt` job from the actions cache (the cache keeps the file
+      # permissions/symlinks, unlike the zip based artifacts)
+      - name: Restore Qt
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.qt_prefix }}
+          key: qtbase-6.12.0-source-${{ matrix.os }}-v1
+          fail-on-cache-miss: true
+
+      - name: Install Linux runtime dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1-mesa-dev libglu1-mesa-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libx11-xcb-dev libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev \
+            libxcb-randr0-dev libxcb-render-util0-dev libxcb-shape0-dev libxcb-xkb-dev \
+            libxcb-cursor0 libfontconfig1-dev libfreetype6-dev libdbus-1-dev libatspi2.0-dev
+
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure and build YUView (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x "${{ matrix.qt_prefix }}/bin/qt-cmake" 2>/dev/null || true
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DYUVIEW_BUILD_TESTS=ON \
+            -DCMAKE_PREFIX_PATH="${{ matrix.qt_prefix }}"
+          cmake --build build --parallel $(${{ matrix.cpu }})
+
+      - name: Configure and build YUView (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DYUVIEW_BUILD_TESTS=ON -DCMAKE_PREFIX_PATH=%QT_PREFIX%
+          cmake --build build --parallel
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      # The decoder tests need bitstreams from upstream's Azure blob (not available in forks)
+      - name: Run unittests (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LD_LIBRARY_PATH="${{ matrix.qt_prefix }}/lib:${LD_LIBRARY_PATH:-}"
+          export QT_QPA_PLATFORM=offscreen
+          ./build/YUViewUnitTest/YUViewUnitTest --gtest_filter=-*decoder*:*Decoder*
+
+      - name: Run unittests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set PATH=%QT_PREFIX%\bin;%PATH%
+          set QT_QPA_PLATFORM=offscreen
+          build\YUViewUnitTest\YUViewUnitTest.exe --gtest_filter=-*decoder*:*Decoder*
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      # YUView.exe is dynamically linked against Qt, so bundle the Qt runtime so that the
+      # artifact is directly runnable (windeployqt comes from the Qt we just built).
+      - name: Deploy Qt runtime and zip (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set PATH=%QT_PREFIX%\bin;%PATH%
+          mkdir deploy
+          copy build\YUViewApp\YUView.exe deploy\
+          windeployqt --release --no-compiler-runtime deploy\YUView.exe
+          "%ProgramFiles%\7-Zip\7z.exe" a YUView-Win-fromsource.zip .\deploy\*
+          dir YUView-Win-fromsource.zip
+        env:
+          QT_PREFIX: ${{ matrix.qt_prefix }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YUView-fromsource-${{ matrix.os }}
+          path: |
+            build/YUViewApp/YUView
+            build/YUViewApp/YUView.exe
+            build/YUViewUnitTest/YUViewUnitTest
+            build/YUViewUnitTest/YUViewUnitTest.exe
+            YUView-Win-fromsource.zip
+          if-no-files-found: warn
